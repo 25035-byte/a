@@ -1,5 +1,6 @@
 import { memo, useId } from 'react';
 import { mediaUrl } from '@/lib/api';
+import { PLUS_ACCENTS, PLUS_FRAMES } from './plusAssets';
 
 /* Majhoul's characters: wrapped, hooded and masked heads, after the haouli and the melhfa.
    Key: v1-style-cloth-eyes-skin-bg */
@@ -9,7 +10,7 @@ const SKIN = ['#6b4129', '#85532f', '#a56b3f', '#c48a5a', '#dca97c'];
 const BG = ['#e4dcfa', '#d9e8fb', '#fbe0d8', '#d6f0e3', '#fdecc4', '#f8dcea', '#dfdce6', '#d5eef1'];
 export const STYLES = 12, CLOTHS = CLOTH.length, EYES = 6, SKINS = SKIN.length, BGS = BG.length;
 export const HUES = ['#256a2e', '#2a5a86', '#8a6420', '#1d6a72', '#4a6b2a', '#75503a', '#94402f', '#4b4b78', '#86345a'];
-export const ACCENTS: Record<string, string> = { nila: '#256a2e', ocean: '#2a5f94', acacia: '#17706a', henna: '#a33c2c', saffron: '#86600f', rose: '#97345f' };
+export const ACCENTS: Record<string, string> = { nila: '#256a2e', ocean: '#2a5f94', acacia: '#17706a', henna: '#a33c2c', saffron: '#86600f', rose: '#97345f', ...PLUS_ACCENTS };
 
 export const randomAvatar = () => ['v1', STYLES, CLOTHS, EYES, SKINS, BGS].map((n) => (typeof n === 'number' ? Math.floor(Math.random() * n) : n)).join('-');
 export const LIBRARY = ['0-0-0-1-4', '1-6-1-3-0', '2-3-4-2-5', '3-4-0-0-1', '4-5-5-3-2', '5-1-0-2-3', '6-2-2-1-7', '7-7-3-4-5', '8-8-1-0-4', '9-0-4-2-3', '10-9-0-4-1', '11-4-1-1-0', '0-2-3-3-1', '1-8-0-1-2', '7-1-1-0-4', '3-6-5-2-7', '6-5-1-4-0', '2-9-2-0-3', '5-3-3-3-5', '9-4-1-1-7'].map((x) => 'v1-' + x);
@@ -44,7 +45,7 @@ export function Veiled({ size = 40 }: { size?: number }) {
 export const Character = memo(function Character({ code, size = 40 }: { code: string; size?: number }) {
   const id = useId();
   const p = code.split('-').slice(1).map(Number);
-  const st = p[0] ?? 0, [c, d, l] = CLOTH[(p[1] ?? 0) % CLOTHS], skin = SKIN[(p[3] ?? 0) % SKINS], bg = BG[(p[4] ?? 0) % BGS];
+  const exclusive=code.startsWith('v2-'); const st = p[0] ?? 0, [c, d, l] = CLOTH[(p[1] ?? 0) % CLOTHS], skin = SKIN[(p[3] ?? 0) % SKINS], bg = BG[(p[4] ?? 0) % BGS];
   const shape = st % 6, woven = st >= 6;
   const eyes = <Eyes k={(p[2] ?? 0) % EYES} />;
   const body = <><path d="M6 80C8 63 22 57 40 57s32 6 34 23z" fill={d} />{woven && <Weave c={l} />}</>;
@@ -59,14 +60,16 @@ export const Character = memo(function Character({ code, size = 40 }: { code: st
   return (
     <svg width={size} height={size} viewBox="0 0 80 80" className="block shrink-0" aria-hidden>
       <clipPath id={id}><circle cx="40" cy="40" r="40" /></clipPath>
-      <g clipPath={`url(#${id})`}><rect width="80" height="80" fill={bg} />{head}{eyes}</g>
+      <g clipPath={`url(#${id})`}><rect width="80" height="80" fill={bg} />{head}{eyes}{exclusive&&<g fill="none" stroke={l} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{st%5===0?<><path d="M8 69L17 60L25 69L17 78Z M55 69L63 60L72 69L63 78Z"/><path d="M10 73h14m32 0h14"/></>:st%5===1?<><path d="M7 76Q17 59 26 76M54 76Q63 59 73 76"/><circle cx="17" cy="72" r="2"/><circle cx="63" cy="72" r="2"/></>:st%5===2?<><path d="M10 69l11 9m-5-15 12 11m24 0 12-11m-5 15 11-9"/><path d="M25 74h30"/></>:st%5===3?<><path d="M8 73h16m-8-8v16m40-8h16m-8-8v16"/><circle cx="16" cy="73" r="5"/><circle cx="64" cy="73" r="5"/></>:<><path d="M5 76l7-7 7 7 7-7 7 7m14 0 7-7 7 7 7-7 7 7"/><path d="M25 65q15 12 30 0"/></>}</g>}</g>
     </svg>
   );
 });
 
-export const FRAMES = ['none', 'nila', 'henna', 'dots', 'gold', 'woven', 'stars'];
-export const PREMIUM_FRAMES = ['gold', 'woven', 'stars'];
+export const FRAMES = ['none', 'nila', 'henna', 'dots', 'gold', 'woven', 'stars', ...PLUS_FRAMES];
+export const PREMIUM_FRAMES = ['gold', 'woven', 'stars', ...PLUS_FRAMES];
 function Ring({ f }: { f: string }) {
+  if(PLUS_FRAMES.includes(f)){const i=PLUS_FRAMES.indexOf(f), c=['#d3a84e','#7acfc4','#66a2f3','#ce83d0','#ef8f65'][i%5]; return <svg viewBox="0 0 100 100" className="pointer-events-none absolute -inset-[9%] h-[118%] w-[118%]" aria-hidden><circle cx="50" cy="50" r="47" fill="none" stroke={c} strokeWidth={i<5?4:3} strokeDasharray={i<5?undefined:i<10?'6 3': '1 4'} strokeLinecap="round"/><circle cx="50" cy="50" r="43" fill="none" stroke={c} strokeWidth="1.2"/>{Array.from({length:i%5+3},(_,j)=><g key={j} transform={`rotate(${360*j/(i%5+3)} 50 50)`}><path d={i<5?'M50 1l3 4-3 4-3-4z':i<10?'M47 4h6v6h-6z':'M50 1l2 3 4 1-3 3v4l-3-2-3 2V8l-3-3 4-1z'} fill={c}/></g>)}</svg>;}
+
   const c = { nila: '#3f9a4c', henna: '#c4452f', dots: '#5cc4b0', gold: '#d9a11c', woven: '#6fcb7e', stars: '#c9517f' }[f] ?? '#3f9a4c';
   const dash = { dots: '0.1 7.03', woven: '6 3.42', stars: '1.5 5' }[f];
   return <svg viewBox="0 0 100 100" className="pointer-events-none absolute -inset-[9%] h-[118%] w-[118%]" aria-hidden><circle cx="50" cy="50" r="47" fill="none" stroke={c} strokeWidth={f === 'stars' ? 6 : 4} strokeDasharray={dash} strokeLinecap={f === 'dots' ? 'round' : 'butt'} />{f === 'gold' && <circle cx="50" cy="50" r="43.5" fill="none" stroke="#f5d67b" strokeWidth="1.5" />}</svg>;
@@ -81,8 +84,8 @@ export const COVERS = 5;
 export const Cover = memo(function Cover({ code, className = '' }: { code: string; className?: string }) {
   const id = useId();
   if (code.startsWith('c/')) return <img src={mediaUrl(code)} alt="" className={`object-cover ${className}`} />;
-  const [k, h] = code.split('-').slice(1).map(Number);
-  const c = HUES[h % HUES.length];
+  const [k, h] = code.split('-').slice(1).map(Number); const exclusive=code.startsWith('x-');
+  const c = HUES[h % HUES.length] ?? HUES[0];
   const s = { fill: 'none', stroke: '#fff', strokeWidth: 2, opacity: 0.32 } as const;
   const motif = [
     <g key="0" {...s}><path d="M24 4l20 20-20 20L4 24z" /><path d="M24 14l10 10-10 10-10-10z" /><circle cx="24" cy="24" r="2" fill="#fff" /><path d="M0 0l6 6M48 0l-6 6M0 48l6-6M48 48l-6-6" /></g>,
@@ -90,7 +93,18 @@ export const Cover = memo(function Cover({ code, className = '' }: { code: strin
     <g key="2" {...s}><path d="M24 8v32M8 24h32" /><circle cx="24" cy="24" r="9" /><circle cx="0" cy="0" r="5" /><circle cx="48" cy="0" r="5" /><circle cx="0" cy="48" r="5" /><circle cx="48" cy="48" r="5" /></g>,
     <g key="3" {...s}><path d="M4 48V26a20 20 0 0 1 40 0v22M13 48V27a11 11 0 0 1 22 0v21M24 48V30" /></g>,
     <g key="4" {...s}><path d="M0 12l12-12 12 12L36 0l12 12M0 28l12-12 12 12 12-12 12 12M0 44l12-12 12 12 12-12 12 12" /></g>,
-  ][k % COVERS];
+
+    <g key="5" {...s}><path d="M0 24H48M24 0v48M12 12h24v24H12z"/><path d="M0 0l12 12m24 24 12 12M48 0 36 12M12 36 0 48"/></g>,
+    <g key="6" {...s}><path d="M0 36Q12 4 24 36T48 36M0 16Q12-16 24 16T48 16"/><circle cx="24" cy="24" r="3"/></g>,
+    <g key="7" {...s}><path d="M0 12l24 24 24-24M0 30l24-24 24 24"/><path d="M12 24l12-12 12 12-12 12z"/></g>,
+    <g key="8" {...s}><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="10"/><path d="M24 0v48M0 24h48"/></g>,
+    <g key="9" {...s}><path d="M8 48V22L24 6l16 16v26M16 48V27l8-8 8 8v21"/><path d="M0 44h48"/></g>,
+    <g key="10" {...s}><path d="M0 0l48 48M0 16l32 32M16 0l32 32M48 0 0 48"/><circle cx="24" cy="24" r="4"/></g>,
+    <g key="11" {...s}><path d="M24 0l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/><circle cx="24" cy="24" r="6"/></g>,
+    <g key="12" {...s}><path d="M0 38l12-16 9 7 13-20 14 29M0 44h48"/><circle cx="10" cy="9" r="5"/></g>,
+    <g key="13" {...s}><path d="M0 10h48M0 19h48M0 29h48M0 38h48M4 10l8 9 8-9 8 9 8-9 8 9M4 29l8 9 8-9 8 9 8-9 8 9"/></g>,
+    <g key="14" {...s}><path d="M0 24Q24 0 48 24Q24 48 0 24zM24 0Q0 24 24 48Q48 24 24 0z"/><circle cx="24" cy="24" r="4"/></g>,
+  ][exclusive?k%15:k%COVERS];
   return <svg className={className} aria-hidden preserveAspectRatio="xMidYMid slice"><defs><pattern id={id} width="48" height="48" patternUnits="userSpaceOnUse">{motif}</pattern></defs><rect width="100%" height="100%" fill={c} /><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>;
 });
 

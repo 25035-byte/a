@@ -10,3 +10,10 @@
     document.querySelector('meta[name=theme-color]').content = d ? '#101014' : '#ffffff';
   } catch (e) {}
 })();
+
+// Capture the native installation prompt before the UI bundle is downloaded.
+window.addEventListener('beforeinstallprompt', function (event) {
+  event.preventDefault();
+  window.mjInstallPrompt = event;
+});
+window.addEventListener('appinstalled', function () { window.mjInstallPrompt = null; });

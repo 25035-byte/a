@@ -77,3 +77,37 @@
 @keyframes pulse { 50% { opacity: 0.45; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+/* Mobile installation is a product screen, not a marketing landing page. */
+.install-page { min-height: 100dvh; max-width: 480px; margin-inline: auto; display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+.install-header { display:flex; justify-content:space-between; align-items:center; min-height:48px; }
+.install-language { display:flex; align-items:center; gap:7px; min-height:44px; padding-inline:6px; color:var(--muted); font-size:14px; }
+.install-main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding-block:20px; }
+.install-cast { position:relative; width:min(270px,100%); height:clamp(140px,25dvh,210px); margin-bottom:4px; }
+.install-character { position:absolute; display:grid; place-items:center; padding:4px; background:var(--bg); border:1px solid var(--line); border-radius:50%; width:35%; aspect-ratio:1; }
+.install-character svg { width:100%;height:auto; }
+.char-0 { width:43%; top:20%;left:28.5%; z-index:3; }
+.char-1 { top:1%;left:4%;transform:rotate(-8deg); }
+.char-2 { top:1%;right:4%;transform:rotate(8deg); }
+.char-3 { bottom:1%;left:9%;z-index:2;transform:rotate(-6deg); }
+.char-4 { bottom:1%;right:9%;z-index:2;transform:rotate(6deg); }
+.install-main h1 { font-size:clamp(26px,7.2vw,36px); font-weight:700; line-height:1.35; text-wrap:balance; }
+.install-copy { color:var(--muted); font-size:16px; max-width:320px; line-height:1.65; text-wrap:balance; }
+.install-actions { display:grid; gap:10px; width:100%; margin-top:8px; }
+.install-primary,.install-secondary { display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; width:100%; border-radius:13px; font-weight:600; font-size:16px; padding:9px 12px; }
+.install-primary { color:var(--on-brand); background:var(--brand); }
+.install-secondary { color:var(--ink); border:1px solid var(--line); background:var(--side); }
+.install-primary:active,.install-secondary:active { opacity:.8; }
+.install-notice,.install-footer { display:flex; align-items:center; justify-content:center; gap:6px; font-size:13px; color:var(--muted); }
+.install-footer { text-align:center; padding-top:12px; }
+.install-dialog { inset:auto 0 0; max-width:480px; width:100%; max-height:90dvh; margin:0 auto; color:var(--ink); background:var(--card); border-radius:24px 24px 0 0; border:1px solid var(--line); padding:0; }
+.install-dialog::backdrop { background:#0009; }
+.install-sheet { padding:12px 22px max(22px,env(safe-area-inset-bottom)); }
+.install-handle { width:38px; height:4px; background:var(--muted); opacity:.6; border-radius:8px; margin:0 auto 12px; }
+.install-close { display:grid; place-items:center; width:44px;height:44px; border-radius:50%; background:var(--surface); }
+.install-steps { display:grid; gap:16px; margin:18px 0; padding:0; list-style:none; }
+.install-steps li { display:flex; gap:13px; align-items:center; text-align:start; font-size:15px; }
+.install-steps svg { width:42px;height:42px; flex:none; background:var(--soft); color:var(--brand-ink); padding:10px; border-radius:12px; }
+.launch-screen { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:100dvh;color:var(--muted); }
+@media (max-height:680px) { .install-main { gap:10px; padding-block:12px; } .install-cast{height:137px;width:220px} .install-main h1{font-size:27px} .install-copy{font-size:15px} }
+@media (min-width:768px) { .install-dialog { inset:0;margin:auto;border-radius:24px; } }
