@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-export const U = 'http://127.0.0.1:4173', B = 'http://127.0.0.1:5480';
+export const U = process.env.APP_URL ?? 'http://127.0.0.1:4173', B = process.env.API ?? 'http://127.0.0.1:5480';
 export const br = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 export const errs = [];
 export async function ctx(o = {}) { const c = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, locale: 'ar', hasTouch: true, isMobile: true, acceptDownloads: true, permissions: ['microphone','clipboard-write','clipboard-read'], ...o }); await c.addInitScript(()=>{const match=window.matchMedia.bind(window);window.matchMedia=q=>q==='(display-mode: standalone)'?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:match(q);}); const p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => errs.push('PAGE ' + e.message)); p.on('console', (m) => m.type() === 'error' && errs.push('CON ' + m.text().slice(0, 200))); return p; }
