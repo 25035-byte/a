@@ -127,6 +127,33 @@ await fails('moderator cannot reveal', 'forbidden', () => rpc(k.t, 'admin_reveal
 await rpc(k.t, 'admin_report_resolve', { p_id: rep.id, p_action: 'remove' }); await fails('removed post is gone', 'not_found', () => rpc(b.t, 'get_post', { p_id: anon.id })); await fails('moderator cannot ban permanently', 'forbidden', () => rpc(k.t, 'admin_user_action', { p_user: b.id, p: { action: 'ban' } })); await rpc(c.t, 'admin_user_action', { p_user: b.id, p: { action: 'ban', days: 3, reason: 'spam' } }); await fails('banned member locked out', 'banned', () => rpc(b.t, 'feed', { p: {} })); ok('ban reason shown', (await rpc(b.t, 'ban_status')).reason === 'spam'); await rpc(c.t, 'admin_user_action', { p_user: b.id, p: { action: 'unban' } });
 for (const [f, x] of [['admin_stats'], ['admin_users'], ['admin_groups'], ['admin_config'], ['admin_broadcast', { p_ar: 'تحديث جديد', p_fr: 'Nouveauté' }], ['admin_word', { p_word: 'كلمةتجريبية', p_action: 'block' }], ['admin_word', { p_word: 'كلمةتجريبية', p_action: 'delete' }], ['admin_flag', { p_key: 'ads', p_on: true }], ['admin_ad', { p: { title: 'إعلان', url: 'https://example.com', days: 1 } }], ['next_ad'], ['admin_flag', { p_key: 'ads', p_on: false }], ['admin_question', { p: { ar: 'سؤال تجريبي؟', fr: 'Question test ?', day: '2030-01-01' } }]]) { try { ok(f, (await rpc(c.t, f, x)) !== undefined); } catch (e) { ok(f + ' ' + e.message, false); } }
 
+// New membership and private gender regression checks.
+await rpc(b.t, 'set_gender', { p_gender: 'male' });
+ok('gender is private', (await rpc(b.t, 'my_gender')) === 'male' && !('gender' in await rpc(a.t, 'get_profile', { p_username: b.username })));
+await fails('invalid gender', 'bad_input', () => rpc(b.t, 'set_gender', { p_gender: 'other' }));
+await fails('member cannot grant membership', 'forbidden', () => rpc(b.t, 'admin_membership', { p_user: a.id, p_action: 'plus' }));
+await fails('moderator cannot grant verification', 'forbidden', () => rpc(k.t, 'admin_membership', { p_user: b.id, p_action: 'verify' }));
+await fails('free account cannot choose exclusive frame', 'premium_only', () => rpc(b.t, 'update_profile', { p: { frame: 'plus-01' } }));
+await rpc(b.t, 'request_verification');
+ok('verification request is pending', (await rpc(b.t, 'my_verification_request'))==='pending');
+ok('admin finds pending requests', (await rpc(c.t,'admin_users',{p_filter:'verify_pending'})).some(x=>x.id===b.id));
+await rpc(c.t, 'admin_membership', { p_user: b.id, p_action: 'verify', p_days: 30 });
+await rpc(c.t, 'admin_membership', { p_user: b.id, p_action: 'plus', p_days: 30 });
+ok('verification and plus are separate server flags', (await rpc(b.t, 'me_get')).verified && (await rpc(b.t, 'me_get')).premium);
+await rpc(b.t, 'update_profile', { p: { frame: 'plus-01', avatar: 'v2-0-0-0-0-0', cover: 'x-0-0', accent: 'plus-01' } });
+ok('active subscriber filter', (await rpc(c.t,'admin_users',{p_filter:'plus_active'})).some(x=>x.id===b.id));
+ok('active subscriber can use exclusive assets', (await rpc(b.t, 'me_get')).frame === 'plus-01');
+await db.query("update app.profiles set premium_until=now()-interval '1 second' where id=$1", [b.id]);
+const expired = await rpc(b.t, 'me_get');
+ok('expired subscriber filter', (await rpc(c.t,'admin_users',{p_filter:'plus_expired'})).some(x=>x.id===b.id));
+ok('expired subscriber falls back without removing verification', !expired.premium && expired.verified && expired.frame === 'none' && !expired.avatar.startsWith('v2-'));
+await rpc(c.t, 'admin_membership', { p_user: b.id, p_action: 'extend', p_days: 30 });
+ok('renewal restores preferences', (await rpc(b.t, 'me_get')).frame === 'plus-01');
+await rpc(c.t, 'admin_membership', { p_user: b.id, p_action: 'cancel' });
+await rpc(c.t, 'admin_membership', { p_user: b.id, p_action: 'unverify' });
+ok('revocation clears both flags', !(await rpc(b.t, 'me_get')).premium && !(await rpc(b.t, 'me_get')).verified);
+ok('membership actions audited', (await rpc(c.t, 'admin_audit')).some(x => x.action === 'membership_unverify'));
+
 // account
 ok('sessions', (await rpc(a.t, 'sessions_list')).length >= 1); ok('export', (await rpc(a.t, 'export_data')).posts.length > 0); const s2 = await post('/api/auth/login', { username: a.username, password: 'password1' }); const cur = (await rpc(a.t, 'sessions_list')).find((s) => !s.current); await rpc(a.t, 'session_revoke', { p_id: cur.id }); await fails('revoked session dies at once', 'auth_required', () => rpc(s2.body.token, 'me_get'));
 await rpc(a.t, 'deactivate'); await fails('deactivated profile hidden', 'not_found', () => rpc(b.t, 'get_profile', { p_username: a.username })); await rpc(a.t, 'reactivate'); ok('reactivated', !!(await rpc(a.t, 'me_get')));
