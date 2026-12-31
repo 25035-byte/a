@@ -81,12 +81,14 @@ export function StoryMaker({ onClose }: { onClose: () => void }) {
 
 export function StoryViewer({ list: initial, start, onClose }: { list: Group[]; start: number; onClose: () => void }) {
   const { t, ar } = useT(); const [list, setList] = useState(initial); const first = (g: Group) => { const i = g.items.findIndex((s) => !s.seen); return g.mine || i < 0 ? 0 : i; };
-  const [gi, setGi] = useState(start); const [si, setSi] = useState(first(initial[start])); const [prog, setProg] = useState(0); const [hold, setHold] = useState(false); const [ready, setReady] = useState(false); const [menu, setMenu] = useState(false); const [who, setWho] = useState(false); const [reply, setReply] = useState(''); const [typing, setTyping] = useState(false); const { busy, run } = useAct(); const report = useStore((s) => s.report);
-  const g = list[gi], s = g.items[si]; const paused = hold || menu || who || typing || busy || !!report || !ready; const down = useRef(0);
+  const [gi, setGi] = useState(start); const [si, setSi] = useState(first(initial[start])); const [prog, setProg] = useState(0); const [hold, setHold] = useState(false); const [loaded, setLoaded] = useState(0); const [menu, setMenu] = useState(false); const [who, setWho] = useState(false); const [reply, setReply] = useState(''); const [typing, setTyping] = useState(false); const { busy, run } = useAct(); const report = useStore((s) => s.report);
+  const g = list[gi], s = g.items[si];
+  // remembers which image has loaded: a cached one can finish before any effect runs
+  const ready = !s.image || loaded === s.id; const paused = hold || menu || who || typing || busy || !!report || !ready; const down = useRef(0);
   const next = () => { if (si + 1 < g.items.length) setSi(si + 1); else if (gi + 1 < list.length) { setGi(gi + 1); setSi(first(list[gi + 1])); } else onClose(); };
   const prev = () => { if (si > 0) setSi(si - 1); else if (gi > 0) { setGi(gi - 1); setSi(0); } else setProg(0); };
   useLock((e) => { if (menu || who || report || typing) return; if (e.key === 'Escape') onClose(); if (e.key === (ar ? 'ArrowLeft' : 'ArrowRight')) next(); if (e.key === (ar ? 'ArrowRight' : 'ArrowLeft')) prev(); if (e.key === ' ') { e.preventDefault(); setHold((h) => !h); } });
-  useEffect(() => { setProg(0); setReady(!s.image); setReply(''); if (!g.mine) { rpc('story_seen', { p_id: s.id }).catch(() => undefined); patch(s.id, (x) => ({ ...x, seen: true })); } }, [s.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setProg(0); setReply(''); if (!g.mine) { rpc('story_seen', { p_id: s.id }).catch(() => undefined); patch(s.id, (x) => ({ ...x, seen: true })); } }, [s.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = useRef(next); go.current = next; const ms = s.image ? 6000 : Math.min(12000, 4500 + s.body.length * 45);
   useEffect(() => { if (paused) return; let last = performance.now(), f = 0; const tick = (n: number) => { const d = n - last; last = n; setProg((p) => Math.min(1, p + Math.min(d, 100) / ms)); f = requestAnimationFrame(tick); }; f = requestAnimationFrame(tick); return () => cancelAnimationFrame(f); }, [paused, ms, s.id]);
   useEffect(() => { if (prog >= 1) go.current(); }, [prog]);
@@ -99,7 +101,7 @@ export function StoryViewer({ list: initial, start, onClose }: { list: Group[]; 
     <div role="dialog" aria-modal aria-label={t('القصص', 'Stories')} className="fixed inset-0 z-[45] flex items-center justify-center bg-black/95">
       <div className={frame} style={{ background: s.image ? '#000' : BG[s.bg] ?? BG[0] }}>
         <div className="relative min-h-0 flex-1 select-none">
-          {s.image ? <><img key={s.id} src={mediaUrl(s.image.path)} alt={s.body} onLoad={() => setReady(true)} onError={() => setReady(true)} className="absolute inset-0 size-full object-contain" />{!ready && <span className="absolute inset-0 flex items-center justify-center"><Spinner size={28} /></span>}{s.body && <p dir="auto" className="absolute inset-x-0 bottom-0 max-h-[45%] overflow-hidden whitespace-pre-wrap break-words bg-black/60 px-5 py-4 text-center text-[17px] leading-7">{s.body}</p>}</>
+          {s.image ? <><img key={s.id} src={mediaUrl(s.image.path)} alt={s.body} onLoad={() => setLoaded(s.id)} onError={() => setLoaded(s.id)} className="absolute inset-0 size-full object-contain" />{!ready && <span className="absolute inset-0 flex items-center justify-center"><Spinner size={28} /></span>}{s.body && <p dir="auto" className="absolute inset-x-0 bottom-0 max-h-[45%] overflow-hidden whitespace-pre-wrap break-words bg-black/60 px-5 py-4 text-center text-[17px] leading-7">{s.body}</p>}</>
             : <div className="absolute inset-0 flex items-center justify-center overflow-hidden px-7 pb-6 pt-24"><p dir="auto" className={`max-h-full whitespace-pre-wrap break-words text-center font-semibold [overflow-wrap:anywhere] ${big(s.body)}`}>{s.body}</p></div>}
           {zone('start', prev, t('القصة السابقة', 'Story précédente'))}{zone('end', next, t('القصة التالية', 'Story suivante'))}
           <div className="pointer-events-none absolute inset-x-0 top-0 bg-black/30 px-3 pb-2.5 pt-[max(10px,env(safe-area-inset-top))]">
