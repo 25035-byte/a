@@ -65,6 +65,7 @@ Deno.serve(async (req) => {
       if (b.website) return fail("bad_input"); // honeypot
       if (!goodPassword(b.password)) return fail("weak_password");
       if (!["18+", "13-17"].includes(b.age)) return fail("too_young");
+      if (!["male", "female"].includes(b.gender)) return fail("bad_input");
       // Mobile carriers share addresses, so the limit is per hour rather than per person
       await rpc("svc_limit", { k: "reg:" + ipKey, max_hits: 15, secs: 3600 });
       if (!(await human(b.turnstile, ip))) return fail("captcha");
@@ -75,7 +76,7 @@ Deno.serve(async (req) => {
       const { data, error } = await db.auth.admin.createUser({ email: mail(username), password: b.password, email_confirm: true });
       if (error || !data.user) return fail(error?.code === "email_exists" ? "username_taken" : error?.code === "weak_password" ? "weak_password" : "server");
       try {
-        await rpc("svc_register", { p_id: data.user.id, p: { username, name: b.name, avatar: b.avatar, lang: b.lang, interests: b.interests ?? [], age: b.age, recovery_hash: await sha(cleanCode(code)) } });
+        await rpc("svc_register", { p_id: data.user.id, p: { username, name: b.name, avatar: b.avatar, lang: b.lang, interests: b.interests ?? [], age: b.age, gender: b.gender, recovery_hash: await sha(cleanCode(code)) } });
         await rpc("svc_set_phone", { p_id: data.user.id, p_phone: String(b.phone) });
       } catch (e) {
         await db.auth.admin.deleteUser(data.user.id);
