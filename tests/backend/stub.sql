@@ -1,0 +1,14 @@
+create role anon; create role authenticated; create role service_role bypassrls; 
+create schema auth; create schema extensions; create schema storage; create schema realtime;
+grant usage on schema auth,extensions,storage,realtime,public to anon,authenticated,service_role;
+create extension pgcrypto schema extensions;
+create table auth.users(id uuid primary key default gen_random_uuid(), email text unique, pw text);
+create table auth.sessions(id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade, user_agent text, created_at timestamptz default now(), updated_at timestamptz default now(), refreshed_at timestamp);
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,owner_id text,metadata jsonb,created_at timestamptz default now(),primary key(bucket_id,name));
+alter table storage.objects enable row level security; grant all on storage.objects to authenticated;
+create table realtime.messages(id bigserial, topic text, extension text, payload jsonb); alter table realtime.messages enable row level security;
+create function realtime.topic() returns text language sql stable as $$ select current_setting('realtime.topic',true) $$;
+create function realtime.send(payload jsonb,event text,topic text,private boolean) returns void language plpgsql as $$ begin perform pg_notify('rt',jsonb_build_object('topic',topic,'event',event,'payload',payload)::text); end $$;
