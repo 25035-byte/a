@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { rpc } from '@/lib/api';
 import { qc, useAct } from '@/lib/hooks';
 import { count, useT } from '@/lib/i18n';
-import { useStore } from '@/lib/store';
 import type { Group, Mini } from '@/lib/types';
 import { Avatar } from '@/ui/Art';
 import { GroupIcon } from '@/ui/icons';
@@ -29,9 +28,3 @@ export function JoinBtn({ g }: { g: Group }) {
 }
 export const useTags = () => useQuery({ queryKey: ['tags'], queryFn: () => rpc<{ tag: string; count: number }[]>('trending_tags') });
 export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => rpc<(Mini & { bio: string })[]>('suggested_people'), staleTime: 300_000 });
-export const useQuestion = () => { const on = useStore((s) => s.status === 'in'); return useQuery({ queryKey: ['question'], queryFn: () => rpc<{ id: number; ar: string; fr: string; answers: number; answered: boolean } | null>('daily_question'), enabled: on, staleTime: 300_000 }); };
-export function DailyQuestion() {
-  const { t, ar } = useT(); const { data: q } = useQuestion();
-  if (!q) return null;
-  return <section className="card border-b border-line px-4 py-3.5"><p className="text-[13px] font-medium text-brand-ink">{t('سؤال اليوم', 'La question du jour')}</p><h2 className="mt-0.5 text-[17px] font-semibold leading-7 text-balance">{ar ? q.ar : q.fr}</h2><div className="mt-2 flex items-center gap-4 text-sm"><button type="button" onClick={() => useStore.setState({ composer: { kind: 'question', question: q } })} className="btn btn-solid h-9 px-4">{q.answered ? t('إجابة أخرى', 'Répondre encore') : t('أجب', 'Répondre')}</button><Link to="/question" className="font-medium text-brand-ink underline underline-offset-4">{q.answers ? count(q.answers, 'إجابة واحدة', 'إجابتان', 'إجابات', 'إجابة', 'réponse', 'réponses') : t('كن أول من يجيب', 'Soyez le premier')}</Link></div></section>;
-}

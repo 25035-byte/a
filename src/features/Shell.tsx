@@ -47,16 +47,16 @@ export function Shell() {
         <span className="flex-1" />
         {me && <Link to={`/u/${me.username}`} className="tap flex items-center gap-3 rounded-lg p-1.5 hover:bg-surface"><Avatar u={me} size={42} /><span className="hidden min-w-0 xl:block"><span className="block truncate font-semibold leading-5">{me.name}</span><bdi className="block truncate text-[13px] text-muted">@{me.username}</bdi></span></Link>}
       </nav>
-      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
+      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
         {!online && <p role="status" className="border-b border-line bg-card px-4 py-1.5 text-center text-[13px] text-ink">{t('لا يوجد اتصال. ترى آخر ما تم تحميله.', 'Hors connexion. Contenu déjà chargé.')}</p>}
         <Outlet />
       </main>
       {!wide && <Aside />}
       {bottom && (
         <nav aria-label={t('التنقل الرئيسي', 'Navigation principale')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-side pb-safe md:hidden">
-          <div className="mx-auto grid h-[58px] max-w-lg grid-cols-5">
+          <div className="mx-auto grid h-[64px] max-w-lg grid-cols-5">
             {main.slice(0, 2).map((x) => <TabLink key={x[0]} x={x} />)}
-            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="btn btn-solid h-10 w-12"><Plus size={23} strokeWidth={2.3} /></span></button>
+            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="btn btn-solid h-11 w-13"><Plus size={23} strokeWidth={2.3} /></span></button>
             {main.slice(2).map((x) => <TabLink key={x[0]} x={x} />)}
           </div>
         </nav>)}
@@ -64,7 +64,7 @@ export function Shell() {
   );
 }
 function TabLink({ x: [to, l, I, n] }: { x: readonly [string, string, typeof House, number] }) {
-  return <NavLink to={to} end={to === '/'} onClick={() => { if (location.pathname === to) scrollTo({ top: 0, behavior: 'smooth' }); }} className={({ isActive }) => `tap flex flex-col items-center justify-center gap-0.5 text-[11px] leading-4 ${isActive ? 'font-semibold text-ink' : 'text-muted'}`}>{({ isActive }) => <><span className={`relative flex h-7 w-12 items-center justify-center rounded-lg ${isActive ? 'bg-brand text-on-brand' : ''}`}><I size={22} strokeWidth={isActive ? 2.4 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute end-0 -top-1.5 outline-2 outline-side" /></span>{l}</>}</NavLink>;
+  return <NavLink to={to} end={to === '/'} onClick={() => { if (location.pathname === to) scrollTo({ top: 0, behavior: 'smooth' }); }} className={({ isActive }) => `tap flex flex-col items-center justify-center gap-0.5 text-xs leading-4 ${isActive ? 'font-semibold text-ink' : 'text-muted'}`}>{({ isActive }) => <><span className={`relative flex h-7 w-12 items-center justify-center rounded-lg ${isActive ? 'bg-brand text-on-brand' : ''}`}><I size={22} strokeWidth={isActive ? 2.4 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute end-0 -top-1.5 outline-2 outline-side" /></span>{l}</>}</NavLink>;
 }
 function Aside() {
   const { t } = useT(); const tags = useTags().data; const people = usePeople().data;
@@ -79,6 +79,6 @@ function Aside() {
 }
 export function TopBar({ children }: { children?: ReactNode }) {
   const { t } = useT(); const b = useBadges(); const me = useStore((s) => s.me);
-  return <header className="sticky top-0 z-30 bg-bg/95 pt-safe backdrop-blur-sm"><div className="flex h-[52px] items-center gap-0.5 ps-4 pe-2 md:hidden"><Wordmark /><span className="flex-1" /><Link to="/explore?focus=1" aria-label={t('بحث', 'Rechercher')} className="tap flex size-10 items-center justify-center rounded-full"><Search size={22} /></Link><Link to="/notifications" aria-label={t('الإشعارات', 'Notifications')} className="tap relative flex size-10 items-center justify-center rounded-full"><Bell size={22} /><Dot n={b?.notifications} className="absolute end-0.5 top-0.5" /></Link>{me && <Link to={`/u/${me.username}`} aria-label={t('ملفي', 'Mon profil')} className="ms-1.5 me-1 rounded-full"><Avatar u={me} size={32} /></Link>}</div>{children}</header>;
+  return <header className="sticky top-0 z-30 bg-bg pt-safe"><div className="flex h-[52px] items-center gap-0.5 ps-4 pe-2 md:hidden"><Wordmark /><span className="flex-1" /><Link to="/explore?focus=1" aria-label={t('بحث', 'Rechercher')} className="tap flex size-11 items-center justify-center rounded-full"><Search size={22} /></Link><Link to="/notifications" aria-label={t('الإشعارات', 'Notifications')} className="tap relative flex size-11 items-center justify-center rounded-full"><Bell size={22} /><Dot n={b?.notifications} className="absolute end-0.5 top-0.5" /></Link>{me && <Link to={`/u/${me.username}`} aria-label={t('ملفي', 'Mon profil')} className="ms-1 me-1 grid size-11 place-items-center rounded-full"><Avatar u={me} size={32} /></Link>}</div>{children}</header>;
 }
 export { Tabs };

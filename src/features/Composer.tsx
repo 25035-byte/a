@@ -22,15 +22,15 @@ export function Composer() {
 }
 function Editor({ seed }: { seed: ComposerSeed }) {
   const { t, ar } = useT(); const me = useStore((s) => s.me)!; const edit = seed.edit; const close = () => useStore.setState({ composer: null });
-  const dkey = edit || seed.ask ? null : `mj_draft_${me.id}_${seed.kind ?? 'post'}`;
-  const draft = useMemo(() => { try { return dkey ? (JSON.parse(localStorage.getItem(dkey) ?? 'null') as { body: string; poll: string[] | null } | null) : null; } catch { return null; } }, [dkey]);
-  const [body, setBody] = useState(edit?.body ?? draft?.body ?? ''); const [poll, setPoll] = useState<string[] | null>(draft?.poll ?? null); const [hours, setHours] = useState(24);
-  const [kind, setKind] = useState<PostKind>(seed.kind ?? 'post'); const [anon, setAnon] = useState(seed.anon ?? seed.kind === 'confession'); const [group, setGroup] = useState<GroupRef | null>(seed.group ?? null);
-  const [policy, setPolicy] = useState<'everyone' | 'followers' | 'none'>('everyone'); const [pics, setPics] = useState<Pic[]>([]); const [sub, setSub] = useState<'group' | 'policy' | 'who' | 'preview' | null>(null);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const ta = useRef<HTMLTextAreaElement>(null); const input = useRef<HTMLInputElement>(null);
+  const dkey = edit || seed.ask ? null : `mj_draft_${me.id}_${seed.kind ?? 'post'}${seed.group ? '_g'+seed.group.id : ''}`;
+  const draft = useMemo(() => { try { return dkey ? (JSON.parse(localStorage.getItem(dkey) ?? 'null') as { body: string; poll: string[] | null; anon?: boolean; kind?: PostKind; hours?: number; policy?: 'everyone' | 'followers' | 'none'; group?: GroupRef | null } | null) : null; } catch { return null; } }, [dkey]);
+  const [body, setBody] = useState(edit?.body ?? draft?.body ?? ''); const [poll, setPoll] = useState<string[] | null>(draft?.poll ?? null); const [hours, setHours] = useState(draft?.hours ?? 24);
+  const [kind, setKind] = useState<PostKind>(draft?.kind ?? seed.kind ?? 'post'); const [anon, setAnon] = useState(seed.kind === 'confession' || (seed.anon ?? draft?.anon ?? !!draft)); const [group, setGroup] = useState<GroupRef | null>(seed.group ?? draft?.group ?? null);
+  const [policy, setPolicy] = useState<'everyone' | 'followers' | 'none'>(draft?.policy ?? 'everyone'); const [pics, setPics] = useState<Pic[]>([]); const [sub, setSub] = useState<'group' | 'policy' | 'who' | 'preview' | null>(null);
+  const submitting = useRef(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const ta = useRef<HTMLTextAreaElement>(null); const input = useRef<HTMLInputElement>(null);
   const fixedAnon = kind === 'confession', noAnon = kind === 'ask';
   useEffect(() => { const x = ta.current; if (x) { x.style.height = 'auto'; x.style.height = `${Math.max(110, x.scrollHeight)}px`; } }, [body]);
-  useEffect(() => { if (!dkey) return; const i = setTimeout(() => { try { if (body.trim() || poll) localStorage.setItem(dkey, JSON.stringify({ body, poll })); else localStorage.removeItem(dkey); } catch { /* full */ } }, 400); return () => clearTimeout(i); }, [body, poll, dkey]);
+  useEffect(() => { if (!dkey) return; try { if (body.trim() || poll) localStorage.setItem(dkey, JSON.stringify({ body, poll, anon, kind, hours, policy, group })); else localStorage.removeItem(dkey); } catch { /* full */ } }, [body, poll, anon, kind, hours, policy, group, dkey]);
 
   // @mention suggestions for the word at the caret
   const [word, setWord] = useState(''); const { data: people } = useQuery({ queryKey: ['mention', word], queryFn: () => rpc<Mini[]>('search_people', { p_q: word }), enabled: word.length > 1 });
@@ -46,14 +46,14 @@ function Editor({ seed }: { seed: ComposerSeed }) {
   const ready = !busy && !uploading && body.length <= MAX && (body.trim() || pics.length || edit?.images.length) && (!poll || (opts!.length >= 2 && !!body.trim()));
 
   const submit = async () => {
-    setBusy(true); setErr('');
+    if (!ready || submitting.current) return; submitting.current = true; setBusy(true); setErr('');
     try {
       if (edit) { const p = await rpc<Post>('edit_post', { p_id: edit.id, p_body: body }); patchPost(p.id, (o) => ({ ...p, reposted_by: o.reposted_by })); toast(t('حُفظ التعديل', 'Modification enregistrée')); return close(); }
       const p = await rpc<Post>('create_post', { p: { kind, body, anon, group_id: group?.id, ask_id: seed.ask?.id, comment_policy: policy, images: pics.map((x) => x.img), poll: poll ? { options: opts, hours } : undefined } });
-      if (dkey) localStorage.removeItem(dkey);
+      if (dkey) { try { localStorage.removeItem(dkey); } catch { /* already published */ } }
       close(); void qc.invalidateQueries({ queryKey: ['feed'] }); if (kind === 'question') void qc.invalidateQueries({ queryKey: ['question'] }); if (seed.ask) { void qc.invalidateQueries({ queryKey: ['asks'] }); void qc.invalidateQueries({ queryKey: ['badges'] }); }
       toast(t('نُشر', 'Publié'), 'info', { label: t('عرض', 'Voir'), run: () => void nav.go(`/post/${p.id}`) });
-    } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+    } catch (e) { setErr(errorText(e)); } finally { submitting.current = false; setBusy(false); }
   };
   const title = edit ? t('تعديل المنشور', 'Modifier') : { post: t('منشور جديد', 'Nouvelle publication'), confession: t('فضفضة', 'Confidence'), story: t('منشور ليوم واحد', 'Publication de 24 h'), question: t('سؤال اليوم', 'Question du jour'), ask: t('الإجابة عن سؤال', 'Répondre à la question') }[kind];
   const prompt = seed.ask?.body ?? (seed.question && (ar ? seed.question.ar : seed.question.fr)); const tool = 'size-10! text-brand-ink';
@@ -75,6 +75,7 @@ function Editor({ seed }: { seed: ComposerSeed }) {
             {kind !== 'ask' && <button type="button" onClick={() => setSub('group')} className="tap inline-flex h-8 max-w-44 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] font-medium"><Users size={14} /><span className="truncate">{group ? (ar ? group.name : (group.name_fr ?? group.name)) : t('للجميع', 'Tout le monde')}</span><ChevronDown size={14} /></button>}</>}
         </div>
       </div>
+      {!edit && <p className="mt-3 text-sm text-muted">{anon ? t('سيظهر منشورك باسم مجهول دون صورة حسابك أو اسمه.', 'Votre publication sera anonyme, sans votre nom ni avatar.') : t('سيظهر منشورك باسم حسابك وصورته.', 'Votre publication affichera votre pseudo et votre avatar.')}</p>}
       {kind === 'story' && <p className="mt-2 text-[13px] text-muted">{t('يختفي هذا المنشور من العرض بعد 24 ساعة.', 'Cette publication disparaît après 24 heures.')}</p>}
       {prompt && <p dir="auto" className="mt-3 rounded-xl bg-soft px-3.5 py-2.5 text-sm font-medium text-brand-ink">{prompt}</p>}
       <textarea ref={ta} autoFocus dir="auto" value={body} onChange={(e) => { setBody(e.target.value); track(); }} onPaste={(e) => { if (e.clipboardData.files.length && !edit) { e.preventDefault(); add(e.clipboardData.files); } }} aria-label={t('نص المنشور', 'Texte')} className="mt-2 w-full resize-none bg-transparent text-[17px] leading-7"
