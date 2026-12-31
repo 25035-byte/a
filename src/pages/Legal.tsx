@@ -11,7 +11,7 @@ const DOCS: Record<string, Doc> = {
       ['الرسائل الخاصة', 'لا يراها إلا المشاركون فيها. تُحفظ على الخادم دون تشفير من طرف إلى طرف. لا يطّلع المشرفون على محادثاتك، ويرون الرسالة التي يُبلَّغ عنها وحدها.'],
       ['عنوان الإنترنت', 'لا تخزّن المنصة عنوانك كما هو. نحفظ بصمة مشفّرة تتغير كل يوم لمنع الإزعاج، وتُحذف خلال أيام. قد يحتفظ مزودا الاستضافة Vercel وSupabase بسجلات تقنية وفق سياساتهما.'],
       ['الصور', 'يعيد متصفحك ترميز الصورة قبل رفعها، فتُحذف منها بيانات الموقع والجهاز. صور المنشورات متاحة لمن يملك رابطها المباشر، وصور المحادثات للمشاركين فقط.'],
-      ['مدة الاحتفاظ', 'المنشورات المؤقتة تختفي بعد 24 ساعة وتُحذف بعدها بيوم. الإشعارات تُحذف بعد 90 يومًا، والبلاغات المعالجة بعد 180 يومًا. وما عدا ذلك يبقى حتى تحذفه أو تحذف حسابك.'],
+      ['مدة الاحتفاظ', 'القصص والمنشورات المؤقتة تختفي بعد 24 ساعة وتُحذف بعدها بيوم. الإشعارات تُحذف بعد 90 يومًا، والبلاغات المعالجة بعد 180 يومًا. وما عدا ذلك يبقى حتى تحذفه أو تحذف حسابك.'],
       ['حقوقك', 'من الإعدادات تستطيع تحميل بياناتك، وتعطيل حسابك، وحذفه نهائيًا مع منشوراتك.']]],
     fr: ['Politique de confidentialité', [
       ['Ce que nous conservons', 'Pseudo, identifiant, personnage, centres d’intérêt, tranche d’âge, vos publications et messages, votre dernière activité et le type de navigateur pour la liste de vos appareils. Ni vrai nom, ni e-mail.'],
@@ -20,7 +20,7 @@ const DOCS: Record<string, Doc> = {
       ['Messages privés', 'Visibles des seuls participants, conservés sur le serveur sans chiffrement de bout en bout. La modération ne lit pas vos conversations ; elle ne voit que le message signalé.'],
       ['Adresse IP', 'La plateforme ne la stocke pas en clair. Une empreinte chiffrée, renouvelée chaque jour, sert contre les abus puis est effacée en quelques jours. Nos hébergeurs Vercel et Supabase peuvent tenir leurs propres journaux techniques.'],
       ['Images', 'Votre navigateur réencode l’image avant l’envoi, ce qui retire la position et le modèle d’appareil. Les images publiées sont accessibles par lien direct, celles des conversations aux participants seulement.'],
-      ['Durées', 'Les publications temporaires disparaissent après 24 h et sont supprimées le lendemain. Notifications : 90 jours. Signalements traités : 180 jours. Le reste demeure jusqu’à suppression par vous.'],
+      ['Durées', 'Les stories et publications temporaires disparaissent après 24 h et sont supprimées le lendemain. Notifications : 90 jours. Signalements traités : 180 jours. Le reste demeure jusqu’à suppression par vous.'],
       ['Vos droits', 'Dans les paramètres : télécharger vos données, désactiver ou supprimer définitivement le compte et ses publications.']]],
   },
   terms: {
@@ -45,6 +45,7 @@ const DOCS: Record<string, Doc> = {
       ['كيف أنشر دون اسم؟', 'في محرر المنشور اضغط على اسمك واختر «مجهول»، أو استخدم زر «فضفض». تجد منشوراتك المخفية في تبويب خاص بك داخل ملفك.'],
       ['شخص يضايقني', 'افتح قائمة الخيارات في منشوره أو رسالته أو ملفه، واختر «إبلاغ» أو «حظر». لن يعرف أنك أبلغت.'],
       ['لماذا لا أستطيع مراسلة شخص؟', 'ربما أغلق الرسائل، أو قصرها على من يتابعهم، أو كان دون 18 سنة. وقبل قبول طلبك تستطيع إرسال ثلاث رسائل نصية فقط.'],
+      ['القصص', 'من الرئيسية اضغط «قصتك» وأضف صورة أو نصًا. ترى من شاهدها، إلا من أخفى علامة القراءة في إعداداته فيُحسب دون اسم. في القصة المجهولة لا يظهر اسمك ولا أسماء المشاهدين.'],
       ['تثبيت التطبيق', 'على Android افتح قائمة المتصفح واختر «تثبيت التطبيق». على iPhone افتح الموقع في Safari ثم «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». الإشعارات على iPhone تعمل بعد هذه الخطوة.'],
       ['تمرّ بوقت صعب؟', 'الفضفضة هنا تخفف، لكنها لا تغني عن شخص قريب تثق به أو عن طبيب. إن كنت في خطر الآن فاتصل بالطوارئ أو توجّه إلى أقرب مستشفى.']]],
     fr: ['Centre d’aide', [
@@ -52,6 +53,7 @@ const DOCS: Record<string, Doc> = {
       ['Publier sans nom', 'Dans l’éditeur, touchez votre nom puis « Anonyme », ou utilisez « Se confier ». Vos publications masquées ont leur onglet privé dans votre profil.'],
       ['Quelqu’un me harcèle', 'Dans les options de la publication, du message ou du profil, choisissez « Signaler » ou « Bloquer ». La personne ne saura pas que vous avez signalé.'],
       ['Impossible d’écrire à quelqu’un', 'Il a pu fermer ses messages, les limiter à ses abonnements, ou avoir moins de 18 ans. Avant acceptation, trois messages texte au maximum.'],
+      ['Stories', 'Sur l’accueil, touchez « Votre story » et ajoutez une image ou un texte. Vous voyez qui l’a vue, sauf ceux qui masquent leurs confirmations de lecture, comptés sans nom. Une story anonyme ne montre ni votre nom ni ceux des spectateurs.'],
       ['Installer l’application', 'Android : menu du navigateur, « Installer l’application ». iPhone : ouvrez le site dans Safari, « Partager », « Sur l’écran d’accueil ». Les notifications iPhone fonctionnent après cette étape.'],
       ['Vous traversez un moment difficile ?', 'Écrire ici soulage, sans remplacer un proche de confiance ou un médecin. En danger immédiat, appelez les urgences ou allez à l’hôpital le plus proche.']]],
   },

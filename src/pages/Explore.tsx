@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FeedList } from '@/features/FeedList';
 import { DailyQuestion, FollowBtn, GroupRow, JoinBtn, Person, usePeople, useQuestion, useTags } from '@/features/People';
+import { AddStory } from '@/features/Stories';
 import { rpc } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
 import { count, useT } from '@/lib/i18n';
@@ -26,7 +27,7 @@ export default function Explore() {
         <DailyQuestion />
         <div className="grid grid-cols-2 gap-px border-b border-line bg-line">
           <Link to="/confessions" className="tap flex items-center gap-3 bg-bg px-4 py-3.5 font-semibold"><VenetianMask size={22} className="text-brand-ink" />{t('الفضفضة', 'Confidences')}</Link>
-          <Link to="/today" className="tap flex items-center gap-3 bg-bg px-4 py-3.5 font-semibold"><Clock size={21} className="text-acacia" />{t('ليوم واحد', 'Pour 24 heures')}</Link>
+          <Link to="/today" className="tap flex items-center gap-3 bg-bg px-4 py-3.5 font-semibold"><Clock size={21} className="text-acacia" />{t('القصص', 'Stories')}</Link>
         </div>
         <H>{t('حسب اهتمامك', 'Par centre d’intérêt')}</H>
         <div className="no-bar flex gap-2 overflow-x-auto px-4 pb-1 pt-1">{CATS.map(([k, a, f, i]) => { const I = ICONS[i]; return <Link key={k} to={`/groups?c=${k}`} className="tap flex h-9 shrink-0 items-center gap-2 rounded-full border border-line px-3.5 text-sm font-medium"><I size={16} className="text-brand-ink" />{lang === 'ar' ? a : f}</Link>; })}</div>
@@ -51,7 +52,7 @@ export function Confessions() {
   return <><Head title={t('الفضفضة', 'Confidences')} sub={t('كل ما يُكتب هنا بلا أسماء', 'Tout s’écrit ici sans nom')}><Button size="sm" className="me-2" onClick={go}>{t('فضفض', 'Se confier')}</Button></Head><FeedList mode="confession" empty={<Empty art={<Avatar u={null} size={72} />} title={t('المكان هادئ', 'C’est calme ici')} text={t('اكتب ما يثقل عليك. لن يرى أحد حسابك.', 'Écrivez ce qui vous pèse. Personne ne verra votre compte.')}><Button size="sm" onClick={go}>{t('ابدأ الفضفضة', 'Commencer')}</Button></Empty>} /></>;
 }
 export function Today() {
-  const { t } = useT(); const go = () => useStore.setState({ composer: { kind: 'story' } });
-  return <><Head title={t('ليوم واحد', 'Pour 24 heures')} sub={t('تختفي من العرض بعد 24 ساعة', 'Disparaissent après 24 heures')}><Button size="sm" className="me-2" onClick={go}>{t('انشر', 'Publier')}</Button></Head><FeedList mode="story" empty={<Empty title={t('لا منشورات مؤقتة الآن', 'Rien pour le moment')} text={t('انشر شيئًا يبقى حتى الغد فقط.', 'Publiez quelque chose qui ne durera qu’un jour.')}><Button size="sm" onClick={go}>{t('انشر ليوم واحد', 'Publier pour 24 h')}</Button></Empty>} /></>;
+  const { t } = useT();
+  return <><Head title={t('القصص', 'Stories')} sub={t('تختفي بعد 24 ساعة', 'Disparaissent après 24 heures')}><AddStory /></Head><FeedList mode="story" empty={<Empty title={t('لا قصص الآن', 'Aucune story')} text={t('أضف أول قصة، بصورة أو بنص.', 'Ajoutez la première, en image ou en texte.')} />} /></>;
 }
 export function QuestionPage() { const { t } = useT(); const { data } = useQuestion(); const nav = useNavigate(); return <><Head title={t('سؤال اليوم', 'La question du jour')} /><DailyQuestion />{data && <FeedList mode="question" id={data.id} empty={<Empty title={t('لا إجابات بعد', 'Pas encore de réponse')}><Button size="sm" v="line" onClick={() => nav('/')}>{t('العودة إلى الرئيسية', 'Retour à l’accueil')}</Button></Empty>} />}</>; }

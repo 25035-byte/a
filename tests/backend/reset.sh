@@ -6,5 +6,5 @@ export PGHOST=${PGHOST:-127.0.0.1} PGPORT=${PGPORT:-5499} PGUSER=${PGUSER:-postg
 psql -q postgres -c 'drop database if exists mj with (force)' -c 'create database mj'
 psql -q postgres -c 'drop role if exists anon' -c 'drop role if exists authenticated' -c 'drop role if exists service_role'
 psql -q -v ON_ERROR_STOP=1 mj -f tests/backend/stub.sql
-for f in supabase/migrations/000[1-57]_*.sql; do psql -q -v ON_ERROR_STOP=1 mj -f "$f"; done
+for f in supabase/migrations/000[1-578]_*.sql; do psql -q -v ON_ERROR_STOP=1 mj -f "$f"; done
 echo ready

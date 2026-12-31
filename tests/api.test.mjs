@@ -74,6 +74,15 @@ ok('trending tags', (await rpc(b.t, 'trending_tags')).length > 0); ok('people se
 ok('minors are not suggested', !(await rpc(a.t, 'suggested_people', { p_limit: 20 })).some((x) => x.id === k.id)); ok('daily question', !!(await rpc(a.t, 'daily_question')).id);
 await rpc(a.t, 'create_post', { p: { kind: 'question', body: 'جوابي ' + run } }); ok('question answered', (await rpc(a.t, 'daily_question')).answered);
 
+// stories
+const st1 = +await rpc(a.t, 'story_create', { p: { body: 'قصة أولى ' + run, bg: 2 } }); const sa1 = +await rpc(a.t, 'story_create', { p: { body: 'قصة سرية 1 ' + run, anon: true } }); const sa2 = +await rpc(a.t, 'story_create', { p: { body: 'قصة سرية 2 ' + run, anon: true } });
+const tray = await rpc(b.t, 'stories_tray'); const mineG = tray.find((g) => g.author?.id === a.id); const secret = tray.filter((g) => g.items.some((s) => s.id === sa1 || s.id === sa2));
+ok('signed story shown under its author', mineG.items.length === 1 && mineG.items[0].bg === 2); ok('anonymous stories are never grouped nor named', secret.length === 2 && !leaks(secret)); ok('view counts hidden from others', mineG.items[0].views === null);
+await rpc(b.t, 'story_seen', { p_id: st1 }); await rpc(b.t, 'story_seen', { p_id: st1 }); await rpc(a.t, 'story_seen', { p_id: st1 }); await rpc(b.t, 'story_seen', { p_id: sa1 }); await rpc(b.t, 'like_post', { p_id: st1, p_on: true });
+const vw = await rpc(a.t, 'story_viewers', { p_id: st1 }); ok('viewers counted once, own view ignored', vw.total === 1 && vw.people[0].id === b.id && vw.people[0].liked); ok('anonymous story gives a count without names', (await rpc(a.t, 'story_viewers', { p_id: sa1 })).total === 1 && !(await rpc(a.t, 'story_viewers', { p_id: sa1 })).people.length);
+await rpc(b.t, 'update_settings', { p: { hide_read: true } }); ok('hidden reader is counted, not named', (await rpc(a.t, 'story_viewers', { p_id: st1 })).total === 1 && !(await rpc(a.t, 'story_viewers', { p_id: st1 })).people.length); await rpc(b.t, 'update_settings', { p: { hide_read: false } });
+await fails('others cannot list viewers', 'not_found', () => rpc(b.t, 'story_viewers', { p_id: st1 })); ok('seen state', (await rpc(b.t, 'stories_tray')).find((g) => g.author?.id === a.id).seen === true); ok('own stories come first', (await rpc(a.t, 'stories_tray'))[0].mine && (await rpc(a.t, 'stories_tray'))[0].items.length === 3); await rpc(a.t, 'delete_post', { p_id: st1 });
+
 // poll
 const poll = await rpc(a.t, 'create_post', { p: { body: 'أيهما؟ ' + run, poll: { options: ['شاي', 'قهوة'], hours: 24 } } });
 ok('results hidden before voting', (await rpc(b.t, 'get_post', { p_id: poll.id })).poll.counts === null);
