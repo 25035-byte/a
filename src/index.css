@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-ext-400.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Palette: nila (the indigo cloth of the Sahara) carries the brand; henna, acacia and saffron
+   are reserved for like, repost and the daily question. */
+:root {
+  --bg: #ffffff; --surface: #f5f4f9; --raised: #ffffff; --line: #e8e5f0; --ink: #1d1729; --muted: #6a637c;
+  --brand: #5b3bc4; --on-brand: #ffffff; --soft: #eeeafb; --brand-ink: #4a2db0;
+  --henna: #c03a2b; --acacia: #1b7f55; --saffron: #9a6a00; --saffron-soft: #fdf3dc; --danger: #b3261e; --veil: #ddd5f6;
+}
+.dark {
+  --bg: #141019; --surface: #1e1926; --raised: #231d2d; --line: #2f283b; --ink: #f1eef7; --muted: #a59cb8;
+  --brand: #7c5ce6; --on-brand: #ffffff; --soft: #2b2244; --brand-ink: #b9a5ff;
+  --henna: #ff7d6b; --acacia: #58c795; --saffron: #f0bf55; --saffron-soft: #2f2614; --danger: #ff8a80; --veil: #42356b;
+  color-scheme: dark;
+}
+@theme inline {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-brand: var(--brand); --color-on-brand: var(--on-brand);
+  --color-soft: var(--soft); --color-brand-ink: var(--brand-ink); --color-henna: var(--henna); --color-acacia: var(--acacia);
+  --color-saffron: var(--saffron); --color-saffron-soft: var(--saffron-soft); --color-danger: var(--danger); --color-veil: var(--veil);
+}
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  @media (max-width: 767px) { html { scrollbar-gutter: auto; } }
+  body { @apply bg-bg text-ink font-sans text-[15px] leading-6 antialiased; overscroll-behavior-y: none; }
+  button, a, label, [role='button'] { touch-action: manipulation; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+  input, textarea, select { font-size: 16px; } /* 16px stops iOS from zooming in on focus */
+  input:focus-visible, textarea:focus-visible { outline: none; }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  ::selection { background: var(--veil); }
+}
+@layer utilities {
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+  .tap { @apply transition-[background-color,opacity,transform] duration-150 active:opacity-70; }
+  .flip:where([dir='rtl'] *) { transform: scaleX(-1); }
+  /* The veil: a woven edge that marks anonymous writing, and nothing else in the app */
+  .veil { position: relative; }
+  .veil::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px;
+    background: repeating-linear-gradient(135deg, var(--brand) 0 2px, var(--veil) 2px 5px); }
+  .skeleton { @apply bg-surface rounded-md; animation: pulse 1.4s ease-in-out infinite; }
+}
+@keyframes pulse { 50% { opacity: 0.45; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }

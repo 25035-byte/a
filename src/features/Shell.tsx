@@ -1,0 +1,84 @@
+import { Bell, Compass, House, Inbox, MessageCircle, Plus, Search, Settings, ShieldCheck, Users } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { rpc } from '@/lib/api';
+import { qc, useBadges } from '@/lib/hooks';
+import { useT } from '@/lib/i18n';
+import { useTopic } from '@/lib/realtime';
+import { useStore } from '@/lib/store';
+import { Avatar, Mark } from '@/ui/Art';
+import { Button, Dot, Tabs } from '@/ui/kit';
+import { FollowBtn, Person, usePeople, useTags } from './People';
+
+export const compose = () => useStore.setState({ composer: {} });
+export const Wordmark = () => <Link to="/" className="flex items-center gap-2" aria-label="مجهول"><Mark size={28} /><span className="text-[22px] font-bold leading-none">مجهول</span></Link>;
+
+function Live() {
+  const me = useStore((s) => s.me)!;
+  const bump = () => { void qc.invalidateQueries({ queryKey: ['badges'] }); };
+  useTopic(`user:${me.id}`, {
+    notification: () => { bump(); void qc.invalidateQueries({ queryKey: ['notifications'] }); },
+    conversation: () => { bump(); void qc.invalidateQueries({ queryKey: ['convs'] }); },
+  }, bump);
+  useEffect(() => {
+    const beat = () => { if (document.visibilityState === 'visible') rpc('heartbeat').catch(() => undefined); };
+    beat(); const i = setInterval(beat, 60_000); document.addEventListener('visibilitychange', beat);
+    return () => { clearInterval(i); document.removeEventListener('visibilitychange', beat); };
+  }, []);
+  return null;
+}
+const useNavItems = () => {
+  const { t } = useT(); const b = useBadges(); const me = useStore((s) => s.me);
+  return { b, me, main: [['/', t('الرئيسية', 'Accueil'), House, 0], ['/explore', t('اكتشف', 'Explorer'), Compass, 0], ['/groups', t('المجموعات', 'Groupes'), Users, 0], ['/messages', t('الرسائل', 'Messages'), MessageCircle, (b?.messages ?? 0) + (b?.requests ?? 0)]] as const,
+    more: [['/notifications', t('الإشعارات', 'Notifications'), Bell, b?.notifications ?? 0], ['/inbox', t('صندوق الصراحة', 'Boîte à questions'), Inbox, b?.asks ?? 0], ['/settings', t('الإعدادات', 'Paramètres'), Settings, 0], ...(me && me.role !== 'user' ? [['/admin', t('الإدارة', 'Administration'), ShieldCheck, b?.reports ?? 0] as const] : [])] as const };
+};
+export function Shell() {
+  const { t } = useT(); const { main, more, me } = useNavItems(); const loc = useLocation(); const online = useStore((s) => s.online);
+  const chat = /^\/messages\/.+/.test(loc.pathname); const wide = loc.pathname.startsWith('/messages') || loc.pathname.startsWith('/admin'); const bottom = !chat && !/^\/(post|settings|admin)\b/.test(loc.pathname);
+  const row = ({ isActive }: { isActive: boolean }) => `tap relative flex h-12 items-center gap-4 rounded-full px-3 text-[17px] hover:bg-surface xl:pe-6 ${isActive ? 'font-bold' : ''}`;
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-[1240px] justify-center">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-bg focus:p-3">{t('تخطَّ إلى المحتوى', 'Aller au contenu')}</a>
+      {me && <Live />}
+      <nav aria-label={t('التنقل', 'Navigation')} className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto px-2 py-3 md:flex md:w-[72px] xl:w-[250px]">
+        <Link to="/" aria-label="مجهول" className="mb-3 flex h-12 items-center gap-2.5 px-2.5"><Mark size={32} /><span className="hidden text-2xl font-bold xl:block">مجهول</span></Link>
+        {[...main, ...more].map(([to, l, I, n]) => <NavLink key={to} to={to} end={to === '/'} className={row} aria-label={l}>{({ isActive }) => <><span className="relative"><I size={25} strokeWidth={isActive ? 2.5 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute -end-2 -top-1.5 outline-2 outline-bg" /></span><span className="hidden xl:block">{l}</span></>}</NavLink>)}
+        <Button onClick={compose} aria-label={t('منشور جديد', 'Publier')} className="mt-4 h-12! w-12 px-0! xl:w-full"><Plus size={22} /><span className="hidden text-base xl:block">{t('منشور جديد', 'Publier')}</span></Button>
+        <span className="flex-1" />
+        {me && <Link to={`/u/${me.username}`} className="tap flex items-center gap-3 rounded-full p-1.5 hover:bg-surface"><Avatar u={me} size={42} /><span className="hidden min-w-0 xl:block"><span className="block truncate font-semibold leading-5">{me.name}</span><bdi className="block truncate text-[13px] text-muted">@{me.username}</bdi></span></Link>}
+      </nav>
+      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
+        {!online && <p role="status" className="bg-ink px-4 py-1.5 text-center text-[13px] text-bg">{t('لا يوجد اتصال. ترى آخر ما تم تحميله.', 'Hors connexion. Contenu déjà chargé.')}</p>}
+        <Outlet />
+      </main>
+      {!wide && <Aside />}
+      {bottom && (
+        <nav aria-label={t('التنقل الرئيسي', 'Navigation principale')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg pb-safe md:hidden">
+          <div className="mx-auto grid h-[58px] max-w-lg grid-cols-5">
+            {main.slice(0, 2).map((x) => <TabLink key={x[0]} x={x} />)}
+            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="flex h-9 w-12 items-center justify-center rounded-[14px] bg-brand text-on-brand"><Plus size={23} strokeWidth={2.3} /></span></button>
+            {main.slice(2).map((x) => <TabLink key={x[0]} x={x} />)}
+          </div>
+        </nav>)}
+    </div>
+  );
+}
+function TabLink({ x: [to, l, I, n] }: { x: readonly [string, string, typeof House, number] }) {
+  return <NavLink to={to} end={to === '/'} onClick={() => { if (location.pathname === to) scrollTo({ top: 0, behavior: 'smooth' }); }} className={({ isActive }) => `tap flex flex-col items-center justify-center gap-0.5 text-[11px] leading-4 ${isActive ? 'font-semibold text-brand-ink' : 'text-muted'}`}>{({ isActive }) => <><span className="relative"><I size={23} strokeWidth={isActive ? 2.4 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute -end-2.5 -top-1.5 outline-2 outline-bg" /></span>{l}</>}</NavLink>;
+}
+function Aside() {
+  const { t } = useT(); const tags = useTags().data; const people = usePeople().data;
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-[330px] shrink-0 space-y-6 overflow-y-auto py-3 ps-6 pe-2 lg:block">
+      <Link to="/explore?focus=1" className="flex h-11 items-center gap-3 rounded-full bg-surface px-4 text-muted"><Search size={18} />{t('ابحث في مجهول', 'Rechercher')}</Link>
+      {!!tags?.length && <section><h2 className="mb-1 px-1 font-semibold">{t('الرائج هذا الأسبوع', 'Tendances de la semaine')}</h2>{tags.slice(0, 6).map((x) => <Link key={x.tag} to={`/tag/${encodeURIComponent(x.tag)}`} className="flex items-center justify-between rounded-lg px-1 py-1.5 hover:bg-surface"><bdi className="truncate font-medium">#{x.tag}</bdi><span className="text-[13px] tabular-nums text-muted">{x.count}</span></Link>)}</section>}
+      {!!people?.length && <section className="-mx-3"><h2 className="mb-1 px-4 font-semibold">{t('حسابات قد تهمك', 'Comptes suggérés')}</h2>{people.slice(0, 4).map((u) => <Person key={u.id} u={u}><FollowBtn id={u.id} followed={false} /></Person>)}</section>}
+      <p className="flex flex-wrap gap-x-4 px-1 text-[13px] text-muted"><Link to="/legal/privacy" className="hover:underline">{t('الخصوصية', 'Confidentialité')}</Link><Link to="/legal/terms" className="hover:underline">{t('الشروط', 'Conditions')}</Link><Link to="/legal/help" className="hover:underline">{t('المساعدة', 'Aide')}</Link></p>
+    </aside>
+  );
+}
+export function TopBar({ children }: { children?: ReactNode }) {
+  const { t } = useT(); const b = useBadges(); const me = useStore((s) => s.me);
+  return <header className="sticky top-0 z-30 bg-bg/95 pt-safe backdrop-blur-sm"><div className="flex h-[52px] items-center gap-0.5 ps-4 pe-2 md:hidden"><Wordmark /><span className="flex-1" /><Link to="/explore?focus=1" aria-label={t('بحث', 'Rechercher')} className="tap flex size-10 items-center justify-center rounded-full"><Search size={22} /></Link><Link to="/notifications" aria-label={t('الإشعارات', 'Notifications')} className="tap relative flex size-10 items-center justify-center rounded-full"><Bell size={22} /><Dot n={b?.notifications} className="absolute end-0.5 top-0.5" /></Link>{me && <Link to={`/u/${me.username}`} aria-label={t('ملفي', 'Mon profil')} className="ms-1.5 me-1 rounded-full"><Avatar u={me} size={32} /></Link>}</div>{children}</header>;
+}
+export { Tabs };

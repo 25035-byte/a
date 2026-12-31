@@ -63,7 +63,9 @@ wss.on('connection', (ws) => {
   ws.topics = new Map(); subs.add(ws); ws.on('close', () => subs.delete(ws));
   const out = (arr, v1) => ws.send(JSON.stringify(v1 ? { join_ref: arr[0], ref: arr[1], topic: arr[2], event: arr[3], payload: arr[4] } : arr));
   ws.on('message', async (raw, bin) => {
-    if (bin) return; let d = JSON.parse(raw); const v1 = !Array.isArray(d); ws.v1 = v1; if (v1) d = [d.join_ref, d.ref, d.topic, d.event, d.payload]; const [jr, ref, topic, ev, p] = d; const t = topic.replace(/^realtime:/, '');
+    let d;
+    if (bin) { const [, a, b, c, e, m, js] = raw; let o = 7; const cut = (n) => raw.subarray(o, (o += n)).toString(); const jr = cut(a), rf = cut(b), tp = cut(c), ue = cut(e); cut(m); d = [jr, rf, tp, 'broadcast', { type: 'broadcast', event: ue, payload: js ? JSON.parse(raw.subarray(o)) : null }]; }
+    else d = JSON.parse(raw); const v1 = !Array.isArray(d); ws.v1 = v1; if (v1) d = [d.join_ref, d.ref, d.topic, d.event, d.payload]; const [jr, ref, topic, ev, p] = d; const t = topic.replace(/^realtime:/, '');
     if (ev === 'phx_join') { const cl = dec(p.access_token ?? ''); const ok = cl && (await as(cl, {}, (c) => call(c, 'can_topic', { t, speak: false }))); if (ok) { ws.topics.set(t, jr); ws.claims = cl; } return out([jr, ref, topic, 'phx_reply', ok ? { status: 'ok', response: { postgres_changes: [] } } : { status: 'error', response: { reason: 'Unauthorized' } }], v1); }
     if (ev === 'phx_leave') ws.topics.delete(t);
     if (ev === 'broadcast' && ws.topics.has(t) && (await as(ws.claims, {}, (c) => call(c, 'can_topic', { t, speak: true })))) for (const o of subs) if (o !== ws && o.topics.has(t)) o.send(JSON.stringify(o.v1 ? { join_ref: null, ref: null, topic, event: 'broadcast', payload: p } : [null, null, topic, 'broadcast', p]));

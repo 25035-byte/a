@@ -1,0 +1,93 @@
+import { Check, Copy, Download, Eye, EyeOff, Globe } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AvatarStudio } from '@/features/AvatarStudio';
+import { account, login, rpc } from '@/lib/api';
+import { saveBlob } from '@/lib/card';
+import { copy, useDebounced } from '@/lib/hooks';
+import { errorText, useT } from '@/lib/i18n';
+import { applyPrefs, useStore } from '@/lib/store';
+import { Character, LIBRARY, Mark, randomAvatar } from '@/ui/Art';
+import { CATS } from '@/ui/icons';
+import { Button, Chip, Choice, Field, Head, IconBtn, Spinner } from '@/ui/kit';
+
+const LangBtn = () => { const { t, lang } = useT(); return <button type="button" onClick={() => applyPrefs({ lang: lang === 'ar' ? 'fr' : 'ar' })} className="tap flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium"><Globe size={18} />{t('Français', 'العربية')}</button>; };
+const CAST = ['v1-1-6-1-3-0', 'v1-0-0-0-1-4', 'v1-3-4-2-0-1', 'v1-11-4-1-1-0', 'v1-2-3-4-2-5', 'v1-7-7-3-4-5', 'v1-4-5-5-3-2', 'v1-6-2-0-1-7', 'v1-9-0-4-2-3', 'v1-8-8-1-0-6', 'v1-5-1-0-2-3', 'v1-10-9-0-4-1'];
+export function Welcome() {
+  const { t } = useT();
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-6 pt-safe pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div className="flex h-16 items-center justify-between"><span className="flex items-center gap-2.5"><Mark size={34} /><span className="text-2xl font-bold">مجهول</span></span><LangBtn /></div>
+      <div className="flex flex-1 flex-col justify-center gap-8 md:flex-row-reverse md:items-center md:gap-16">
+        <div aria-hidden className="grid grid-cols-4 gap-2.5 sm:gap-3 md:w-[46%]">{CAST.map((c, i) => <span key={c} className={`[&>svg]:size-full ${i > 7 ? 'hidden min-[380px]:block' : ''}`}><Character code={c} size={90} /></span>)}</div>
+        <div className="md:flex-1"><h1 className="text-[34px] font-bold leading-[1.35] text-balance md:text-5xl md:leading-[1.3]">{t('قل ما تفكر فيه باسم تختاره أنت', 'Dites ce que vous pensez, sous le nom de votre choix')}</h1><p className="mt-3 max-w-md text-muted md:text-lg md:leading-8">{t('ناقش، اسأل، وفضفض مع ناس من موريتانيا. بلا اسم حقيقي ولا رقم هاتف.', 'Discutez, demandez, confiez-vous avec des gens de Mauritanie. Sans vrai nom ni numéro de téléphone.')}</p>
+          <div className="mt-7 flex max-w-sm flex-col gap-2.5"><Link to="/register" className="tap flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-on-brand">{t('إنشاء حساب', 'Créer un compte')}</Link><Link to="/login" className="tap flex h-12 items-center justify-center rounded-full border border-line font-semibold">{t('لدي حساب', 'J’ai déjà un compte')}</Link></div></div>
+      </div>
+      <p className="mt-8 flex flex-wrap gap-x-5 text-[13px] text-muted"><Link to="/legal/privacy">{t('الخصوصية', 'Confidentialité')}</Link><Link to="/legal/terms">{t('شروط الاستخدام', 'Conditions')}</Link><Link to="/legal/help">{t('المساعدة', 'Aide')}</Link></p>
+    </div>
+  );
+}
+function Frame({ title, children }: { title: string; children: ReactNode }) { return <div className="mx-auto min-h-dvh max-w-md"><Head bare title=""><LangBtn /></Head><div className="px-6 pb-10 pt-2"><h1 className="mb-6 text-[26px] font-bold leading-9">{title}</h1>{children}</div></div>; }
+export function Pass({ label, value, onChange, fresh, error }: { label: string; value: string; onChange: (v: string) => void; fresh?: boolean; error?: string }) {
+  const { t } = useT(); const [show, setShow] = useState(false);
+  return <Field label={label} type={show ? 'text' : 'password'} dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} autoComplete={fresh ? 'new-password' : 'current-password'} maxLength={72} className="pe-12" hint={fresh ? t('8 أحرف على الأقل', '8 caractères minimum') : undefined} error={error}><IconBtn label={show ? t('إخفاء كلمة المرور', 'Masquer') : t('إظهار كلمة المرور', 'Afficher')} onClick={() => setShow(!show)} className="absolute! end-0.5 top-0.5 text-muted">{show ? <EyeOff size={19} /> : <Eye size={19} />}</IconBtn></Field>;
+}
+const useDest = () => { const [sp] = useSearchParams(); const n = sp.get('next'); return n?.startsWith('/') && !n.startsWith('//') ? n : '/'; };
+export function Login() {
+  const { t } = useT(); const nav = useNavigate(); const dest = useDest(); const [u, setU] = useState(''); const [p, setP] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const go = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(''); try { const me = await login(u, p); applyPrefs({ lang: me.lang }); nav(dest, { replace: true }); } catch (x) { setErr(errorText(x)); } finally { setBusy(false); } };
+  return <Frame title={t('مرحبًا بعودتك', 'Content de vous revoir')}><form onSubmit={go} className="space-y-4"><Field label={t('المعرف', 'Identifiant')} dir="ltr" value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="@username" /><Pass label={t('كلمة المرور', 'Mot de passe')} value={p} onChange={setP} />{err && <p role="alert" className="text-sm text-danger">{err}</p>}<Button type="submit" className="h-12! w-full" busy={busy} disabled={!u.trim() || !p}>{t('دخول', 'Se connecter')}</Button></form><div className="mt-6 flex justify-between text-sm font-medium text-brand-ink"><Link to="/recover">{t('نسيت كلمة المرور؟', 'Mot de passe oublié ?')}</Link><Link to="/register">{t('إنشاء حساب', 'Créer un compte')}</Link></div></Frame>;
+}
+export function CodeBox({ code, username }: { code: string; username: string }) {
+  const { t } = useT(); const text = `${t('مجهول، رمز استرداد الحساب', 'Majhoul, code de récupération')}\n@${username}\n${code}\n`;
+  return <div><p dir="ltr" className="select-all rounded-2xl bg-soft px-3 py-5 text-center text-lg font-bold tracking-wider text-brand-ink min-[380px]:text-xl">{code}</p><div className="mt-3 flex gap-2"><Button v="line" className="flex-1" onClick={() => copy(code, t('نُسخ الرمز', 'Code copié'))}><Copy size={17} />{t('نسخ', 'Copier')}</Button><Button v="line" className="flex-1" onClick={() => saveBlob(new Blob([text], { type: 'text/plain' }), `majhoul-${username}.txt`)}><Download size={17} />{t('حفظ في ملف', 'Enregistrer')}</Button></div></div>;
+}
+export function Recover() {
+  const { t } = useT(); const nav = useNavigate(); const [u, setU] = useState(''); const [c, setC] = useState(''); const [p, setP] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [code, setCode] = useState('');
+  const go = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(''); try { setCode((await account('recover', { username: u.trim().replace(/^@/, '').toLowerCase(), code: c, password: p })).code); } catch (x) { setErr(errorText(x)); } finally { setBusy(false); } };
+  if (code) return <Frame title={t('استعدت حسابك', 'Compte récupéré')}><p className="mb-4 text-muted">{t('الرمز القديم لم يعد صالحًا. احفظ هذا الرمز الجديد في مكان آمن.', 'L’ancien code n’est plus valable. Conservez celui-ci en lieu sûr.')}</p><CodeBox code={code} username={u} /><Button className="mt-6 h-12! w-full" onClick={async () => { try { await login(u, p); nav('/', { replace: true }); } catch { nav('/login'); } }}>{t('حفظته، دخول', 'C’est noté, me connecter')}</Button></Frame>;
+  return <Frame title={t('استعادة الحساب', 'Récupérer le compte')}><form onSubmit={go} className="space-y-4"><p className="text-muted">{t('أدخل رمز الاسترداد الذي حفظته عند التسجيل.', 'Saisissez le code reçu à l’inscription.')}</p><Field label={t('المعرف', 'Identifiant')} dir="ltr" value={u} onChange={(e) => setU(e.target.value)} autoCapitalize="none" autoComplete="username" /><Field label={t('رمز الاسترداد', 'Code de récupération')} dir="ltr" value={c} onChange={(e) => setC(e.target.value.toUpperCase())} autoComplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" /><Pass fresh label={t('كلمة مرور جديدة', 'Nouveau mot de passe')} value={p} onChange={setP} />{err && <p role="alert" className="text-sm text-danger">{err}</p>}<Button type="submit" className="h-12! w-full" busy={busy} disabled={!u || c.length < 20 || p.length < 8}>{t('تعيين كلمة المرور', 'Définir le mot de passe')}</Button></form></Frame>;
+}
+
+const A1 = ['نجم', 'ظل', 'صدى', 'قمر', 'رحّال', 'بحّار', 'حارس', 'صديق', 'عابر', 'شاعر'], A2 = ['الصحراء', 'المحيط', 'الليل', 'الكثبان', 'أدرار', 'الواحة', 'الضفة', 'الفجر', 'النخيل', 'القافلة'];
+const F1 = ['Étoile', 'Ombre', 'Écho', 'Lune', 'Nomade', 'Marin', 'Gardien', 'Ami', 'Passant', 'Poète'], F2 = ['du désert', 'de l’océan', 'de la nuit', 'des dunes', 'd’Adrar', 'de l’oasis', 'du fleuve', 'de l’aube', 'des palmiers', 'des sables'];
+const U1 = ['najm', 'dhil', 'sada', 'qamar', 'rahal', 'bahar', 'haris', 'sadiq', 'aber', 'shaer'], U2 = ['sahra', 'mouhit', 'layl', 'dune', 'adrar', 'waha', 'daffa', 'fajr', 'nakhil', 'qafila'];
+const roll = () => [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)] as const;
+declare global { interface Window { turnstile?: { render: (el: HTMLElement, o: Record<string, unknown>) => string } } }
+const SITE = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+export function Register() {
+  const { t, lang } = useT(); const nav = useNavigate(); const dest = useDest(); const [step, setStep] = useState(0); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [code, setCode] = useState(''); const [kept, setKept] = useState(false);
+  const [f, setF] = useState({ name: '', username: '', avatar: LIBRARY[Math.floor(Math.random() * LIBRARY.length)], password: '', interests: [] as string[], age: '', website: '', turnstile: '' }); const up = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
+  const uname = useDebounced(f.username, 400); const [free, setFree] = useState<boolean | null>(null); const valid = /^[a-z][a-z0-9_]{2,19}$/.test(f.username);
+  useEffect(() => { setFree(null); if (!/^[a-z][a-z0-9_]{2,19}$/.test(uname)) return; let on = true; rpc<boolean>('username_available', { u: uname }).then((r) => on && setFree(r), () => undefined); return () => { on = false; }; }, [uname]);
+  const suggest = () => { const [i, j] = roll(); up({ name: lang === 'ar' ? `${A1[i]} ${A2[j]}` : `${F1[i]} ${F2[j]}`, username: `${U1[i]}_${U2[j]}${Math.floor(Math.random() * 900 + 100)}`, avatar: randomAvatar() }); };
+  const ts = useRef<HTMLDivElement>(null); useEffect(() => { if (!SITE || step !== 2 || !ts.current) return; const el = ts.current; const draw = () => window.turnstile?.render(el, { sitekey: SITE, language: lang, callback: (turnstile: string) => up({ turnstile }) }); if (window.turnstile) draw(); else { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.onload = draw; document.head.append(s); } }, [step, lang]);
+  const submit = async () => { setBusy(true); setErr(''); try { setCode((await account('register', { ...f, lang })).code); } catch (e) { setErr(errorText(e)); if (['username_taken', 'reserved_name', 'bad_name', 'banned_word'].includes((e as Error).message)) setStep(0); } finally { setBusy(false); } };
+  const enter = async () => { setBusy(true); try { await login(f.username, f.password); nav(dest, { replace: true }); } catch (e) { setErr(errorText(e)); setBusy(false); } };
+  if (code) return <Frame title={t('احفظ رمز الاسترداد', 'Gardez ce code de récupération')}><p className="mb-4 text-muted">{t('لا نطلب بريدًا ولا هاتفًا، لذلك هذا الرمز هو الطريق الوحيد لاستعادة حسابك إن نسيت كلمة المرور. لن نعرضه مرة أخرى.', 'Sans e-mail ni téléphone, ce code est le seul moyen de récupérer votre compte. Il ne sera plus affiché.')}</p><CodeBox code={code} username={f.username} /><label className="mt-5 flex items-center gap-3"><input type="checkbox" checked={kept} onChange={(e) => setKept(e.target.checked)} className="size-5 accent-[var(--brand)]" />{t('حفظت الرمز في مكان آمن', 'J’ai conservé le code en lieu sûr')}</label>{err && <p role="alert" className="mt-3 text-sm text-danger">{err}</p>}<Button className="mt-5 h-12! w-full" disabled={!kept} busy={busy} onClick={enter}>{t('ادخل إلى مجهول', 'Entrer dans Majhoul')}</Button></Frame>;
+  const titles = [t('من ستكون هنا؟', 'Qui serez-vous ici ?'), t('اختر شخصيتك', 'Choisissez votre personnage'), t('خطوة أخيرة', 'Dernière étape')]; const ok = [f.name.trim().length > 1 && valid && free === true, true, f.password.length >= 8 && !!f.age && f.age !== '-13' && (!SITE || !!f.turnstile)][step];
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+      <Head bare title=""><LangBtn /></Head>
+      <div className="flex gap-1.5 px-6" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={3} aria-label={t('خطوات التسجيل', 'Étapes')}>{[0, 1, 2].map((i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`} />)}</div>
+      <form className="flex flex-1 flex-col px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-6" onSubmit={(e) => { e.preventDefault(); if (ok && !busy) { if (step < 2) { setStep(step + 1); scrollTo(0, 0); } else void submit(); } }}>
+        <h1 className="mb-5 text-[26px] font-bold leading-9">{titles[step]}</h1>
+        <div className="flex-1">
+          {step === 0 && <div className="space-y-5"><div className="flex items-center gap-4"><Character code={f.avatar} size={72} /><Button v="soft" size="sm" onClick={suggest}>{t('اقترح لي هوية', 'Proposer une identité')}</Button></div>
+            <Field label={t('الاسم المستعار', 'Pseudo')} value={f.name} maxLength={30} onChange={(e) => up({ name: e.target.value })} hint={t('لا تكتب اسمك الحقيقي.', 'N’utilisez pas votre vrai nom.')} />
+            <Field label={t('المعرف', 'Identifiant')} dir="ltr" value={f.username} maxLength={20} autoCapitalize="none" spellCheck={false} autoComplete="username" className="pe-11" onChange={(e) => up({ username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} error={f.username && !valid && f.username.length > 2 ? t('يبدأ بحرف لاتيني، ثم حروف وأرقام و _', 'Commence par une lettre, puis lettres, chiffres ou _') : free === false ? t('هذا المعرف مستخدم أو محجوز', 'Identifiant pris ou réservé') : null} hint={t('حروف لاتينية وأرقام، 3 على الأقل. لا يمكن تغييره لاحقًا.', 'Lettres et chiffres, 3 minimum. Définitif.')}><span className="absolute end-3.5 top-3">{valid && (f.username !== uname || free === null ? <span className="text-muted"><Spinner size={17} /></span> : free && <Check size={19} className="text-acacia" aria-label={t('متاح', 'Disponible')} />)}</span></Field>
+            <p className="rounded-xl bg-surface px-4 py-3 text-sm leading-6 text-muted">{t('هويتك مستعارة أمام الآخرين. لكنها ليست مجهولية تقنية مطلقة: تحتفظ المنصة ببيانات محدودة لحماية الجميع، وقد تُستخدم عند بلاغ خطير.', 'Les autres ne voient que votre pseudo. Ce n’est pas un anonymat technique absolu : des données limitées sont conservées et peuvent servir en cas de signalement grave.')}</p></div>}
+          {step === 1 && <><AvatarStudio value={f.avatar} onChange={(avatar) => up({ avatar })} /><h2 className="mb-2.5 mt-7 font-semibold">{t('بمَ تهتم؟', 'Qu’est-ce qui vous intéresse ?')}</h2><div className="flex flex-wrap gap-2">{CATS.map((c) => { const on = f.interests.includes(c[0]); return <Chip key={c[0]} on={on} onClick={() => up({ interests: on ? f.interests.filter((x) => x !== c[0]) : [...f.interests, c[0]] })}>{lang === 'ar' ? c[1] : c[2]}</Chip>; })}</div></>}
+          {step === 2 && <div className="space-y-5"><input type="text" name="username" autoComplete="username" value={f.username} readOnly hidden /><Pass fresh label={t('كلمة المرور', 'Mot de passe')} value={f.password} onChange={(password) => up({ password })} /><div><p className="mb-1 text-sm font-medium">{t('عمرك', 'Votre âge')}</p><Choice value={f.age} onChange={(age) => up({ age })} options={[['18+', t('18 سنة أو أكثر', '18 ans ou plus')], ['13-17', t('بين 13 و17 سنة', '13 à 17 ans'), t('حماية إضافية: لا يراسلك إلا من تتابعه', 'Protection renforcée : seuls vos abonnements peuvent vous écrire')], ['-13', t('أقل من 13 سنة', 'Moins de 13 ans')]]} />{f.age === '-13' && <p role="alert" className="text-sm text-danger">{errorText(new Error('too_young'))}</p>}</div><input tabIndex={-1} aria-hidden autoComplete="off" name="website" value={f.website} onChange={(e) => up({ website: e.target.value })} className="absolute -start-[9999px] size-px opacity-0" />{SITE && <div ref={ts} />}<p className="text-[13px] leading-5 text-muted">{t('بإنشاء الحساب توافق على ', 'En créant un compte, vous acceptez les ')}<Link to="/legal/terms" target="_blank" className="text-brand-ink underline">{t('شروط الاستخدام', 'conditions')}</Link>{t(' و', ' et la ')}<Link to="/legal/privacy" target="_blank" className="text-brand-ink underline">{t('سياسة الخصوصية', 'politique de confidentialité')}</Link>.</p></div>}
+          {err && <p role="alert" className="mt-4 text-sm text-danger">{err}</p>}
+        </div>
+        <div className="mt-8 flex gap-2">{step > 0 && <Button v="line" className="h-12!" onClick={() => setStep(step - 1)}>{t('السابق', 'Retour')}</Button>}<Button type="submit" className="h-12! flex-1" busy={busy} disabled={!ok}>{step < 2 ? t('التالي', 'Continuer') : t('إنشاء الحساب', 'Créer le compte')}</Button></div>
+        {step === 0 && <p className="mt-4 text-center text-sm text-muted">{t('لديك حساب؟ ', 'Déjà inscrit ? ')}<Link to="/login" className="font-medium text-brand-ink">{t('سجّل الدخول', 'Se connecter')}</Link></p>}
+      </form>
+    </div>
+  );
+}
+export function Banned() {
+  const { t } = useT(); const [b, setB] = useState<{ until: string | null; permanent: boolean; reason: string | null } | null>(null); useEffect(() => { rpc<typeof b>('ban_status').then(setB, () => undefined); }, []);
+  return <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-3 px-6 text-center"><Mark size={52} /><h1 className="text-xl font-bold">{b?.permanent ? t('حسابك محظور نهائيًا', 'Votre compte est banni') : t('حسابك موقوف مؤقتًا', 'Votre compte est suspendu')}</h1>{b?.until && <p>{t('حتى ', 'Jusqu’au ')}{new Date(b.until).toLocaleDateString(t('ar-MR-u-nu-latn', 'fr-FR'), { dateStyle: 'long' })}</p>}<p className="text-muted">{t('خالف نشاط الحساب شروط الاستخدام.', 'L’activité du compte enfreint les conditions d’utilisation.')}</p><Button v="line" onClick={async () => { const { logout } = await import('@/lib/api'); await logout(); useStore.setState({ status: 'guest' }); }}>{t('تسجيل الخروج', 'Se déconnecter')}</Button></div>;
+}
