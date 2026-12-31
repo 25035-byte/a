@@ -38,9 +38,9 @@ class Guard extends Component<{ children: ReactNode; path: string }, { bad: bool
   render() { return this.state.bad ? <Empty title={tr('تعذر عرض هذه الصفحة', 'Impossible d’afficher cette page')} text={tr('أعد التحميل. إن تكرر الأمر فتحقق من اتصالك.', 'Rechargez la page. Vérifiez votre connexion si cela persiste.')}><Button size="sm" onClick={() => location.reload()}>{tr('إعادة التحميل', 'Recharger')}</Button></Empty> : this.props.children; }
 }
 function Pages() {
-  const status = useStore((s) => s.status); const composer = useStore((s) => !!s.composer); const l = useLocation();
+  const status = useStore((s) => s.status); const online=useStore(s=>s.online); const {t}=useT(); const composer = useStore((s) => !!s.composer); const l = useLocation();
   const open = /^\/(ask|legal|login|register|recover)\b/.test(l.pathname);
-  if (status === 'boot' && !open) return <div className="flex min-h-dvh items-center justify-center"><Mark size={56} /></div>;
+  if (status === 'boot' && !open) return <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center"><Mark size={56}/>{!online?<><p className="font-semibold">{t('أنت غير متصل بالإنترنت','Vous êtes hors ligne')}</p><p className="text-sm text-muted">{t('سنستعيد جلستك عند عودة الاتصال.','Nous restaurerons votre session au retour de la connexion.')}</p><Button v="line" onClick={()=>location.reload()}>{t('إعادة المحاولة','Réessayer')}</Button></>:<span role="status" className="text-muted">{t('جارٍ التحميل…','Chargement…')}</span>}</div>;
   if (status === 'banned') return <Suspense><Banned /></Suspense>;
   const guest = status !== 'in'; const need = <Navigate to={`/login?next=${encodeURIComponent(l.pathname + l.search)}`} replace />; const p = (e: ReactNode) => (guest ? need : e);
   return (
