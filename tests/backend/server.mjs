@@ -31,20 +31,22 @@ const server = http.createServer(async (req, res) => {
       const b = JSON.parse(await read(req));
       if (b.action === 'register') {
         if (!(await as(svc, {}, (c) => call(c, 'username_available', { u: b.username })))) return send(400, { error: 'username_taken' });
+        if (!(await as(svc, {}, (c) => call(c, 'svc_phone_free', { p_phone: b.phone ?? '' })))) return send(400, { error: 'phone_taken' });
         const k = code(); const { rows } = await db.query('insert into auth.users(email,pw) values ($1,$2) returning id', [b.username.toLowerCase(), sha(b.password)]);
-        try { await as(svc, {}, (c) => call(c, 'svc_register', { p_id: rows[0].id, p: { ...b, recovery_hash: sha(k) } })); } catch (e) { await db.query('delete from auth.users where id=$1', [rows[0].id]); throw e; }
+        try { await as(svc, {}, (c) => call(c, 'svc_register', { p_id: rows[0].id, p: { ...b, recovery_hash: sha(k) } })); await as(svc, {}, (c) => call(c, 'svc_set_phone', { p_id: rows[0].id, p_phone: b.phone })); } catch (e) { await db.query('delete from auth.users where id=$1', [rows[0].id]); throw e; }
         return send(200, { code: k });
       }
-      if (b.action === 'recover') { const x = await as(svc, {}, (c) => call(c, 'svc_user', { p_username: b.username })); if (x?.hash !== sha(b.code)) return send(400, { error: 'bad_recovery' }); const k = code(); await db.query('update auth.users set pw=$2 where id=$1', [x.id, sha(b.password)]); await as(svc, {}, (c) => call(c, 'svc_set_recovery', { p_id: x.id, h: sha(k) })); await as(svc, {}, (c) => call(c, 'svc_drop_sessions', { p_id: x.id })); return send(200, { code: k }); }
+      if (b.action === 'recover') { const x = await as(svc, {}, (c) => call(c, 'svc_find', { p_id: b.id })); if (x?.hash !== sha(b.code)) return send(400, { error: 'bad_recovery' }); const k = code(); await db.query('update auth.users set pw=$2 where id=$1', [x.id, sha(b.password)]); await as(svc, {}, (c) => call(c, 'svc_set_recovery', { p_id: x.id, h: sha(k) })); await as(svc, {}, (c) => call(c, 'svc_drop_sessions', { p_id: x.id })); return send(200, { code: k, username: x.username }); }
       const cl = claims(req); const { rows } = await db.query('select 1 from auth.users where id=$1 and pw=$2', [cl.sub, sha(b.password)]); if (!rows[0]) return send(400, { error: 'bad_password' });
       if (b.action === 'change_password') await db.query('update auth.users set pw=$2 where id=$1', [cl.sub, sha(b.new_password)]);
+      if (b.action === 'set_phone') await as(svc, {}, (c) => call(c, 'svc_set_phone', { p_id: cl.sub, p_phone: b.phone }));
       if (b.action === 'delete') await db.query('delete from auth.users where id=$1', [cl.sub]);
       if (b.action === 'new_code') { const k = code(); await as(svc, {}, (c) => call(c, 'svc_set_recovery', { p_id: cl.sub, h: sha(k) })); return send(200, { code: k }); }
       return send(200, { ok: true });
     }
     if ((m = /^\/api\/auth\/(\w+)$/.exec(u.pathname))) {
       const ck = (v, age) => ({ 'set-cookie': `mj_rt=${v}; Path=/api/auth; HttpOnly; SameSite=Strict; Max-Age=${age}` }); const rt = /mj_rt=([^;]+)/.exec(req.headers.cookie ?? '')?.[1]; const raw = await read(req);
-      if (m[1] === 'login') { const b = JSON.parse(raw); const { rows } = await db.query('select id from auth.users where email=$1 and pw=$2', [String(b.username).toLowerCase(), sha(b.password)]); if (!rows[0]) return send(400, { error: 'bad_login' }); const sid = await session(rows[0].id, req.headers['user-agent']); return send(200, { token: token(rows[0].id, sid), expires_in: 3600, user_id: rows[0].id }, ck(rows[0].id + '.' + sid, 9e6)); }
+      if (m[1] === 'login') { const b = JSON.parse(raw); const x = await as(svc, {}, (c) => call(c, 'svc_find', { p_id: String(b.username) })); const { rows } = await db.query('select id from auth.users where id=$1 and pw=$2', [x?.id ?? null, sha(b.password)]); if (!rows[0]) return send(400, { error: 'bad_login' }); const sid = await session(rows[0].id, req.headers['user-agent']); return send(200, { token: token(rows[0].id, sid), expires_in: 3600, user_id: rows[0].id }, ck(rows[0].id + '.' + sid, 9e6)); }
       if (m[1] === 'refresh') { if (!rt) return send(200, { token: null }); const [id, sid] = rt.split('.'); const { rows } = await db.query('select 1 from auth.sessions where id=$1', [sid]); return rows[0] ? send(200, { token: token(id, sid), expires_in: 3600, user_id: id }) : send(200, { token: null }, ck('', 0)); }
       if (rt) await db.query('delete from auth.sessions where id=$1', [rt.split('.')[1]]); return send(200, { ok: true }, ck('', 0));
     }

@@ -5,7 +5,8 @@ type Doc = { ar: [string, [string, string][]]; fr: [string, [string, string][]] 
 const DOCS: Record<string, Doc> = {
   privacy: {
     ar: ['سياسة الخصوصية', [
-      ['ما نحفظه', 'الاسم المستعار والمعرف والشخصية والاهتمامات والفئة العمرية، وما تنشره وتراسل به، ووقت آخر نشاط، ونوع متصفحك لإظهار أجهزتك المتصلة. لا نطلب اسمك الحقيقي ولا هاتفك ولا بريدك.'],
+      ['ما نحفظه', 'الاسم المستعار والمعرف والشخصية والاهتمامات والفئة العمرية، وما تنشره وتراسل به، ووقت آخر نشاط، ونوع متصفحك لإظهار أجهزتك المتصلة. لا نطلب اسمك الحقيقي ولا بريدك.'],
+      ['رقم الهاتف', 'تسجّل به الدخول، ولا يظهر لأي عضو. لا نحفظ الرقم نفسه بل بصمة مشفّرة منه، فلا يستطيع المشرفون قراءته. لا نتحقق منه برسالة، لذلك لا يثبت الرقم هوية صاحب الحساب.'],
       ['ماذا يعني «مجهول»', 'أمام الآخرين لا يظهر حسابك في المنشور المجهول ولا في بيانات الموقع العامة. لكنه يبقى مرتبطًا بحسابك داخليًا. يستطيع مدير المنصة معرفة صاحبه انطلاقًا من بلاغ فقط، بسبب مكتوب، وتُسجَّل كل عملية من هذا النوع. هذه ليست مجهولية تقنية مطلقة.'],
       ['الرسائل الخاصة', 'لا يراها إلا المشاركون فيها. تُحفظ على الخادم دون تشفير من طرف إلى طرف. لا يطّلع المشرفون على محادثاتك، ويرون الرسالة التي يُبلَّغ عنها وحدها.'],
       ['عنوان الإنترنت', 'لا تخزّن المنصة عنوانك كما هو. نحفظ بصمة مشفّرة تتغير كل يوم لمنع الإزعاج، وتُحذف خلال أيام. قد يحتفظ مزودا الاستضافة Vercel وSupabase بسجلات تقنية وفق سياساتهما.'],
@@ -13,7 +14,8 @@ const DOCS: Record<string, Doc> = {
       ['مدة الاحتفاظ', 'المنشورات المؤقتة تختفي بعد 24 ساعة وتُحذف بعدها بيوم. الإشعارات تُحذف بعد 90 يومًا، والبلاغات المعالجة بعد 180 يومًا. وما عدا ذلك يبقى حتى تحذفه أو تحذف حسابك.'],
       ['حقوقك', 'من الإعدادات تستطيع تحميل بياناتك، وتعطيل حسابك، وحذفه نهائيًا مع منشوراتك.']]],
     fr: ['Politique de confidentialité', [
-      ['Ce que nous conservons', 'Pseudo, identifiant, personnage, centres d’intérêt, tranche d’âge, vos publications et messages, votre dernière activité et le type de navigateur pour la liste de vos appareils. Ni vrai nom, ni téléphone, ni e-mail.'],
+      ['Ce que nous conservons', 'Pseudo, identifiant, personnage, centres d’intérêt, tranche d’âge, vos publications et messages, votre dernière activité et le type de navigateur pour la liste de vos appareils. Ni vrai nom, ni e-mail.'],
+      ['Numéro de téléphone', 'Il sert à vous connecter et n’est visible d’aucun membre. Nous ne gardons pas le numéro mais une empreinte chiffrée, illisible même pour la modération. Il n’est pas vérifié par SMS et ne prouve donc pas l’identité du titulaire.'],
       ['Ce que veut dire « anonyme »', 'Pour les autres, votre compte n’apparaît ni dans la publication ni dans les données publiques du site. En interne, le lien existe. Un administrateur ne peut identifier l’auteur qu’à partir d’un signalement, avec un motif écrit, et chaque consultation est journalisée. Ce n’est pas un anonymat technique absolu.'],
       ['Messages privés', 'Visibles des seuls participants, conservés sur le serveur sans chiffrement de bout en bout. La modération ne lit pas vos conversations ; elle ne voit que le message signalé.'],
       ['Adresse IP', 'La plateforme ne la stocke pas en clair. Une empreinte chiffrée, renouvelée chaque jour, sert contre les abus puis est effacée en quelques jours. Nos hébergeurs Vercel et Supabase peuvent tenir leurs propres journaux techniques.'],
@@ -24,14 +26,14 @@ const DOCS: Record<string, Doc> = {
   terms: {
     ar: ['شروط الاستخدام', [
       ['من يستخدم مجهول', 'من بلغ 13 سنة. من هم دون 18 سنة لهم حماية إضافية: لا يراسلهم إلا من يتابعونهم.'],
-      ['ما يُمنع', 'التشهير والابتزاز والتحرش والتهديد، ونشر أسماء الناس الحقيقية أو صورهم أو أرقامهم دون إذنهم، والمحتوى الجنسي، وخطاب الكراهية والتحريض، وانتحال الشخصيات، والاحتيال، والحسابات الآلية.'],
+      ['ما يُمنع', 'التشهير والابتزاز والتحرش والتهديد، ونشر أسماء الناس الحقيقية أو صورهم أو أرقامهم دون إذنهم، والمحتوى الجنسي، وخطاب الكراهية والتحريض، وانتحال الشخصيات، والتسجيل برقم شخص آخر، والاحتيال، والحسابات الآلية.'],
       ['الاسم المستعار ليس حصانة', 'أنت مسؤول عما تكتبه، ولو نشرته مجهولًا.'],
       ['ماذا نفعل عند المخالفة', 'نراجع البلاغات، وقد نحذف المحتوى أو نوقف الحساب مؤقتًا أو نهائيًا. إن هددك أحد أو ابتزك فلا تدفع ولا ترسل شيئًا، واحتفظ بالدليل، وأبلغ من داخل التطبيق، وتوجّه إلى الجهات المختصة.'],
       ['محتواك', 'يبقى ملكك. تأذن لنا بعرضه داخل المنصة ما دام منشورًا.'],
       ['الخدمة', 'تُقدَّم كما هي، وقد تتوقف للصيانة. لا تعتمد عليها لحفظ شيء لا نسخة لديك منه.']]],
     fr: ['Conditions d’utilisation', [
       ['Qui peut utiliser Majhoul', 'Toute personne de 13 ans ou plus. Les moins de 18 ans sont mieux protégés : seuls les comptes qu’ils suivent peuvent leur écrire.'],
-      ['Interdit', 'Diffamation, chantage, harcèlement, menaces ; vrais noms, photos ou numéros d’autrui sans accord ; contenu sexuel ; haine ; usurpation d’identité ; arnaques ; comptes automatisés.'],
+      ['Interdit', 'Diffamation, chantage, harcèlement, menaces ; vrais noms, photos ou numéros d’autrui sans accord ; contenu sexuel ; haine ; usurpation d’identité ; inscription avec le numéro d’autrui ; arnaques ; comptes automatisés.'],
       ['Un pseudo n’est pas une immunité', 'Vous répondez de ce que vous écrivez, même anonymement.'],
       ['En cas d’infraction', 'Nous examinons les signalements et pouvons retirer un contenu, suspendre ou bannir un compte. Face à un chantage : ne payez pas, n’envoyez rien, gardez les preuves, signalez dans l’application et adressez-vous aux autorités.'],
       ['Vos contenus', 'Ils restent à vous. Vous nous autorisez à les afficher tant qu’ils sont publiés.'],
@@ -39,14 +41,14 @@ const DOCS: Record<string, Doc> = {
   },
   help: {
     ar: ['مركز المساعدة', [
-      ['نسيت كلمة المرور', 'افتح «نسيت كلمة المرور؟» وأدخل معرفك ورمز الاسترداد الذي حفظته. دون الرمز لا يمكن استعادة الحساب، لأننا لا نحفظ بريدك ولا هاتفك.'],
+      ['نسيت كلمة المرور', 'افتح «نسيت كلمة المرور؟» وأدخل رقمك أو معرفك ورمز الاسترداد الذي حفظته. دون الرمز لا يمكن استعادة الحساب، لأننا لا نرسل رسائل SMS.'],
       ['كيف أنشر دون اسم؟', 'في محرر المنشور اضغط على اسمك واختر «مجهول»، أو استخدم زر «فضفض». تجد منشوراتك المخفية في تبويب خاص بك داخل ملفك.'],
       ['شخص يضايقني', 'افتح قائمة الخيارات في منشوره أو رسالته أو ملفه، واختر «إبلاغ» أو «حظر». لن يعرف أنك أبلغت.'],
       ['لماذا لا أستطيع مراسلة شخص؟', 'ربما أغلق الرسائل، أو قصرها على من يتابعهم، أو كان دون 18 سنة. وقبل قبول طلبك تستطيع إرسال ثلاث رسائل نصية فقط.'],
       ['تثبيت التطبيق', 'على Android افتح قائمة المتصفح واختر «تثبيت التطبيق». على iPhone افتح الموقع في Safari ثم «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». الإشعارات على iPhone تعمل بعد هذه الخطوة.'],
       ['تمرّ بوقت صعب؟', 'الفضفضة هنا تخفف، لكنها لا تغني عن شخص قريب تثق به أو عن طبيب. إن كنت في خطر الآن فاتصل بالطوارئ أو توجّه إلى أقرب مستشفى.']]],
     fr: ['Centre d’aide', [
-      ['Mot de passe oublié', 'Ouvrez « Mot de passe oublié ? », saisissez votre identifiant et votre code de récupération. Sans ce code, impossible de récupérer le compte : nous n’avons ni e-mail ni téléphone.'],
+      ['Mot de passe oublié', 'Ouvrez « Mot de passe oublié ? », saisissez votre numéro ou identifiant et votre code de récupération. Sans ce code, impossible de récupérer le compte : nous n’envoyons pas de SMS.'],
       ['Publier sans nom', 'Dans l’éditeur, touchez votre nom puis « Anonyme », ou utilisez « Se confier ». Vos publications masquées ont leur onglet privé dans votre profil.'],
       ['Quelqu’un me harcèle', 'Dans les options de la publication, du message ou du profil, choisissez « Signaler » ou « Bloquer ». La personne ne saura pas que vous avez signalé.'],
       ['Impossible d’écrire à quelqu’un', 'Il a pu fermer ses messages, les limiter à ses abonnements, ou avoir moins de 18 ans. Avant acceptation, trois messages texte au maximum.'],

@@ -32,13 +32,11 @@ export default async function handler(req: Req, res: ServerResponse) {
 
   try {
     if (req.query.action === 'login') {
-      const username = String(req.body?.username ?? '').trim().toLowerCase().replace(/^@/, '');
+      const id = String(req.body?.username ?? '').trim();
       const password = String(req.body?.password ?? '');
-      if (!/^[a-z][a-z0-9_]{2,19}$/.test(username) || !password) return send(400, { error: 'bad_login' });
-      const limit = await fetch(`${BASE}/rest/v1/rpc/login_attempt`, { method: 'POST', headers, body: JSON.stringify({ p_username: username }) });
-      if (!limit.ok) return send(429, { error: 'rate_limited' });
-      const r = await fetch(`${BASE}/auth/v1/token?grant_type=password`, { method: 'POST', headers, body: JSON.stringify({ email: `${username}@users.majhoul.invalid`, password }) });
-      if (!r.ok) return send(r.status === 429 ? 429 : 400, { error: r.status === 429 ? 'rate_limited' : 'bad_login' });
+      if (!id || !password) return send(400, { error: 'bad_login' });
+      const r = await fetch(`${BASE}/functions/v1/account`, { method: 'POST', headers, body: JSON.stringify({ action: 'login', id, password }) });
+      if (!r.ok) return send(r.status === 429 ? 429 : 400, { error: ((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? 'network' });
       return open(await r.json());
     }
     if (req.query.action === 'refresh') {

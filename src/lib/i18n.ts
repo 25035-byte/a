@@ -12,9 +12,11 @@ export const tr: T = (ar, fr) => (useStore.getState().lang === 'ar' ? ar : fr);
 const errors: Record<string, [string, string]> = {
   network: ['تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', 'Connexion impossible. Vérifiez Internet puis réessayez.'],
   rate_limited: ['محاولات كثيرة في وقت قصير. انتظر قليلًا ثم أعد المحاولة.', 'Trop de tentatives. Attendez un peu puis réessayez.'],
-  bad_login: ['المعرف أو كلمة المرور غير صحيحة.', 'Identifiant ou mot de passe incorrect.'],
+  bad_login: ['الرقم أو كلمة المرور غير صحيحة.', 'Numéro ou mot de passe incorrect.'],
+  bad_phone: ['اكتب رقمًا موريتانيًا من 8 أرقام يبدأ بـ 2 أو 3 أو 4.', 'Saisissez un numéro mauritanien à 8 chiffres commençant par 2, 3 ou 4.'],
+  phone_taken: ['يوجد حساب بهذا الرقم. سجّل الدخول، أو استخدم رمز الاسترداد.', 'Un compte existe avec ce numéro. Connectez-vous ou utilisez votre code de récupération.'],
   bad_password: ['كلمة المرور الحالية غير صحيحة.', 'Mot de passe actuel incorrect.'],
-  bad_recovery: ['المعرف أو رمز الاسترداد غير صحيح.', 'Identifiant ou code de récupération incorrect.'],
+  bad_recovery: ['الرقم أو رمز الاسترداد غير صحيح.', 'Numéro ou code de récupération incorrect.'],
   weak_password: ['اختر كلمة مرور من 8 أحرف على الأقل.', 'Choisissez un mot de passe d’au moins 8 caractères.'],
   username_taken: ['هذا المعرف مستخدم أو محجوز. جرّب غيره.', 'Cet identifiant est pris ou réservé. Essayez-en un autre.'],
   reserved_name: ['لا يمكن استخدام اسم يوحي بأنه من إدارة المنصة.', 'Ce nom laisse penser à l’équipe de la plateforme.'],

@@ -6,7 +6,8 @@ const rpc = async (t, fn, a = {}, h) => { const r = await post('/rest/v1/rpc/' +
 const ok = (n, c) => { c ? pass++ : bad.push(n); if (!c) console.log('FAIL', n); };
 const fails = async (n, code, f) => { try { await f(); ok(`${n} (expected ${code}, nothing thrown)`, false); } catch (e) { ok(`${n} (expected ${code}, got ${e.message})`, e.message.includes(code)); } };
 const run = crypto.randomBytes(3).toString('hex');
-async function user(n, extra = {}) { const username = `${n}_${run}`; const r = await post('/functions/v1/account', { action: 'register', username, name: 'اسم ' + n, password: 'password1', age: '18+', lang: 'ar', interests: ['tech'], ...extra }); if (!r.ok) throw new Error(n + ' ' + r.body.error + r.body.message); const l = await post('/api/auth/login', { username, password: 'password1' }); return { username, t: l.body.token, id: l.body.user_id, code: r.body.code }; }
+let num = 0; const base = 20 + (crypto.randomBytes(1)[0] % 30); const ph = () => `${base}${crypto.randomInt(1e5, 9e5)}${num++ % 10}`.slice(0, 8);
+async function user(n, extra = {}) { const phone = extra.phone ?? ph().padEnd(8, '1'); const username = `${n}_${run}`; const r = await post('/functions/v1/account', { action: 'register', username, name: 'اسم ' + n, phone, password: 'password1', age: '18+', lang: 'ar', interests: ['tech'], ...extra }); if (!r.ok) throw new Error(n + ' ' + r.body.error + r.body.message); const l = await post('/api/auth/login', { username, password: 'password1' }); return { username, phone, t: l.body.token, id: l.body.user_id, code: r.body.code }; }
 const file = async (u, bucket, name) => (await fetch(`${B}/storage/v1/object/${bucket}/${name}`, { method: 'POST', headers: { authorization: 'Bearer ' + u.t }, body: 'x' })).ok;
 const a = await user('amin'), b = await user('badr'), c = await user('cheikh'), k = await user('kid', { age: '13-17' });
 
@@ -15,6 +16,15 @@ await fails('member cannot call service functions', 'permission denied', () => r
 await fails('member cannot use admin', 'forbidden', () => rpc(a.t, 'admin_stats'));
 await fails('duplicate username', 'username_taken', async () => { const r = await post('/functions/v1/account', { action: 'register', username: a.username, name: 'xx', password: 'password1', age: '18+' }); if (!r.ok) throw new Error(r.body.error); });
 await fails('reserved name', 'reserved_name', () => user('zed', { name: 'إدارة مجهول' }));
+
+// phone numbers
+const errOf = async (f) => { try { await f(); return ''; } catch (e) { return e.message; } }; const inn = (id, password = 'password1') => post('/api/auth/login', { username: id, password });
+ok('login with the number', (await inn(a.phone)).body.user_id === a.id); ok('login with +222 and spaces', (await inn('+222 ' + a.phone.replace(/(..)/g, '$1 '))).body.user_id === a.id); ok('login with Arabic digits', (await inn(a.phone.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]))).body.user_id === a.id); ok('login with the username still works', (await inn(a.username)).body.user_id === a.id);
+ok('unknown number and wrong password give the same answer', JSON.stringify((await inn('49999999')).body) === JSON.stringify((await inn(a.phone, 'wrongpass')).body));
+ok('one account per number', (await errOf(() => user('dup', { phone: '00222' + a.phone }))).includes('phone_taken')); ok('foreign number refused', (await errOf(() => user('fr', { phone: '+33612345678' }))).includes('bad_phone')); ok('number required', (await errOf(() => user('none', { phone: '' }))).includes('bad_phone'));
+await fails('no client can look a number up', 'permission denied', () => rpc(b.t, 'svc_find', { p_id: a.phone })); await fails('nor test whether it is registered', 'permission denied', () => rpc(null, 'svc_phone_free', { p_phone: a.phone }));
+ok('number absent from profile and export', !JSON.stringify([await rpc(b.t, 'get_profile', { p_username: a.username }), await rpc(a.t, 'me_get'), await rpc(a.t, 'export_data')]).match(new RegExp(a.phone + '|phone_hash'))); ok('has_phone', (await rpc(a.t, 'has_phone')) === true);
+{ const np = ph().padEnd(8, '2'); await post('/functions/v1/account', { action: 'set_phone', password: 'password1', phone: np }, a.t); ok('number changed', (await inn(np)).body.user_id === a.id && !(await inn(a.phone)).ok); a.phone = np; ok('taken number refused on change', (await post('/functions/v1/account', { action: 'set_phone', password: 'password1', phone: b.phone }, a.t)).body.message === 'phone_taken'); }
 
 // posts & privacy of anonymous posts
 const p1 = await rpc(a.t, 'create_post', { p: { body: 'مرحبا #نواكشوط @' + b.username, comment_policy: 'everyone' } });
@@ -109,7 +119,7 @@ await rpc(k.t, 'admin_report_resolve', { p_id: rep.id, p_action: 'remove' }); aw
 for (const [f, x] of [['admin_stats'], ['admin_users'], ['admin_groups'], ['admin_config'], ['admin_broadcast', { p_ar: 'تحديث جديد', p_fr: 'Nouveauté' }], ['admin_word', { p_word: 'كلمةتجريبية', p_action: 'block' }], ['admin_word', { p_word: 'كلمةتجريبية', p_action: 'delete' }], ['admin_flag', { p_key: 'ads', p_on: true }], ['admin_ad', { p: { title: 'إعلان', url: 'https://example.com', days: 1 } }], ['next_ad'], ['admin_flag', { p_key: 'ads', p_on: false }], ['admin_question', { p: { ar: 'سؤال تجريبي؟', fr: 'Question test ?', day: '2030-01-01' } }]]) { try { ok(f, (await rpc(c.t, f, x)) !== undefined); } catch (e) { ok(f + ' ' + e.message, false); } }
 
 // account
-ok('sessions', (await rpc(a.t, 'sessions_list')).length === 1); ok('export', (await rpc(a.t, 'export_data')).posts.length > 0); const s2 = await post('/api/auth/login', { username: a.username, password: 'password1' }); const cur = (await rpc(a.t, 'sessions_list')).find((s) => !s.current); await rpc(a.t, 'session_revoke', { p_id: cur.id }); await fails('revoked session dies at once', 'auth_required', () => rpc(s2.body.token, 'me_get'));
+ok('sessions', (await rpc(a.t, 'sessions_list')).length >= 1); ok('export', (await rpc(a.t, 'export_data')).posts.length > 0); const s2 = await post('/api/auth/login', { username: a.username, password: 'password1' }); const cur = (await rpc(a.t, 'sessions_list')).find((s) => !s.current); await rpc(a.t, 'session_revoke', { p_id: cur.id }); await fails('revoked session dies at once', 'auth_required', () => rpc(s2.body.token, 'me_get'));
 await rpc(a.t, 'deactivate'); await fails('deactivated profile hidden', 'not_found', () => rpc(b.t, 'get_profile', { p_username: a.username })); await rpc(a.t, 'reactivate'); ok('reactivated', !!(await rpc(a.t, 'me_get')));
 ok('delete account', (await post('/functions/v1/account', { action: 'delete', password: 'password1' }, a.t)).ok); await fails('deleted', 'auth_required', () => rpc(a.t, 'me_get')); await db.query('select app.cleanup()'); await db.end();
 console.log(`${pass} passed, ${bad.length} failed`); process.exit(bad.length ? 1 : 0);
