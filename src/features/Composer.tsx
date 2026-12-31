@@ -62,7 +62,7 @@ function Editor({ seed }: { seed: ComposerSeed }) {
       <div className="flex items-center gap-0.5">
         {!edit && <><IconBtn label={t('إضافة صور', 'Ajouter des images')} disabled={pics.length >= 4} onClick={() => input.current?.click()} className={`-ms-2 ${tool}`}><ImagePlus size={21} /></IconBtn>
           <IconBtn label={t('إضافة استطلاع', 'Ajouter un sondage')} aria-pressed={!!poll} onClick={() => setPoll(poll ? null : ['', ''])} className={tool}><BarChart3 size={21} /></IconBtn>
-          {(kind === 'post' || kind === 'story') && <IconBtn label={t('يختفي بعد 24 ساعة', 'Disparaît après 24 h')} aria-pressed={kind === 'story'} onClick={() => setKind(kind === 'story' ? 'post' : 'story')} className={`${tool} ${kind === 'story' ? 'bg-soft' : ''}`}><Clock size={21} /></IconBtn>}
+          {(kind === 'post' || kind === 'story') && <IconBtn label={t('يختفي بعد 24 ساعة', 'Disparaît après 24 h')} aria-pressed={kind === 'story'} onClick={() => setKind(kind === 'story' ? 'post' : 'story')} className={`${tool} ${kind === 'story' ? 'bg-brand! text-on-brand!' : ''}`}><Clock size={21} /></IconBtn>}
           <IconBtn label={t('من يمكنه التعليق', 'Qui peut commenter')} onClick={() => setSub('policy')} className={tool}><MessageCircle size={21} /></IconBtn>
           <IconBtn label={t('معاينة', 'Aperçu')} disabled={!body.trim() && !pics.length} onClick={() => setSub('preview')} className={tool}><Eye size={21} /></IconBtn></>}
         <span className="flex-1" />{body.length > MAX - 200 && <span className={`me-3 text-[13px] tabular-nums ${body.length > MAX ? 'text-danger' : 'text-muted'}`}>{MAX - body.length}</span>}
@@ -72,7 +72,7 @@ function Editor({ seed }: { seed: ComposerSeed }) {
         <Avatar u={anon ? null : me} size={42} />
         <div className="flex min-w-0 flex-wrap gap-1.5">
           {!edit && <><button type="button" disabled={fixedAnon || noAnon} onClick={() => setSub('who')} className={`tap inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium ${anon ? 'bg-brand text-on-brand' : 'bg-soft text-brand-ink'}`}>{anon && <VenetianMask size={15} />}{anon ? t('مجهول', 'Anonyme') : me.name}{!fixedAnon && !noAnon && <ChevronDown size={14} />}</button>
-            {kind !== 'ask' && <button type="button" onClick={() => setSub('group')} className="tap inline-flex h-8 max-w-44 items-center gap-1.5 rounded-full bg-surface px-3 text-[13px] font-medium"><Users size={14} /><span className="truncate">{group ? (ar ? group.name : (group.name_fr ?? group.name)) : t('للجميع', 'Tout le monde')}</span><ChevronDown size={14} /></button>}</>}
+            {kind !== 'ask' && <button type="button" onClick={() => setSub('group')} className="tap inline-flex h-8 max-w-44 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] font-medium"><Users size={14} /><span className="truncate">{group ? (ar ? group.name : (group.name_fr ?? group.name)) : t('للجميع', 'Tout le monde')}</span><ChevronDown size={14} /></button>}</>}
         </div>
       </div>
       {kind === 'story' && <p className="mt-2 text-[13px] text-muted">{t('يختفي هذا المنشور من العرض بعد 24 ساعة.', 'Cette publication disparaît après 24 heures.')}</p>}

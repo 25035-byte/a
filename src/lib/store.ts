@@ -14,10 +14,10 @@ interface State {
   report: { type: string; id: string; name?: string } | null;
   set: (p: Partial<State>) => void;
 }
-const saved = (() => { try { return JSON.parse(localStorage.getItem('mj_prefs') ?? '{}') as { lang?: Lang; theme?: Theme }; } catch { return {}; } })();
+const saved = (() => { try { return JSON.parse(localStorage.getItem('mj_prefs') ?? '{}') as { lang?: Lang; theme?: Theme; v?: number }; } catch { return {}; } })();
 export const useStore = create<State>((set) => ({
   status: 'boot', me: null,
-  lang: saved.lang ?? (/^fr/i.test(navigator.language) ? 'fr' : 'ar'), theme: saved.theme ?? 'system', online: navigator.onLine,
+  lang: saved.lang ?? (/^fr/i.test(navigator.language) ? 'fr' : 'ar'), theme: saved.v === 2 ? (saved.theme ?? 'dark') : 'dark', online: navigator.onLine,
   toasts: [], composer: null, report: null,
   set,
 }));
@@ -25,11 +25,11 @@ export const useStore = create<State>((set) => ({
 export function applyPrefs(p: { lang?: Lang; theme?: Theme }) {
   useStore.setState(p);
   const { lang, theme } = useStore.getState();
-  try { localStorage.setItem('mj_prefs', JSON.stringify({ lang, theme })); } catch { /* private mode */ }
+  try { localStorage.setItem('mj_prefs', JSON.stringify({ lang, theme, v: 2 })); } catch { /* private mode */ }
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   const h = document.documentElement;
-  h.classList.toggle('dark', dark); h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = dark ? '#141019' : '#ffffff';
+  h.classList.toggle('dark', dark); h.classList.toggle('light', !dark); h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = dark ? '#101014' : '#ffffff';
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyPrefs({}));
 addEventListener('online', () => useStore.setState({ online: true }));

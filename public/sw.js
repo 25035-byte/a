@@ -1,5 +1,5 @@
 // Caches the app shell and public post images only. API answers and private files are never cached.
-const SHELL = 'mj-shell-v2', MEDIA = 'mj-media-v1';
+const SHELL = 'mj-shell-v3', MEDIA = 'mj-media-v1';
 self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(['/', '/icon.svg', '/boot.js'])).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== SHELL && n !== MEDIA).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

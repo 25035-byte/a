@@ -8,8 +8,8 @@ const CLOTH = [['#5b3bc4', '#43299a', '#a48df0'], ['#1f4e8c', '#153a6b', '#7fb0e
 const SKIN = ['#6b4129', '#85532f', '#a56b3f', '#c48a5a', '#dca97c'];
 const BG = ['#e4dcfa', '#d9e8fb', '#fbe0d8', '#d6f0e3', '#fdecc4', '#f8dcea', '#dfdce6', '#d5eef1'];
 export const STYLES = 12, CLOTHS = CLOTH.length, EYES = 6, SKINS = SKIN.length, BGS = BG.length;
-export const HUES = ['#5b3bc4', '#1f6fb0', '#b98216', '#13808e', '#1f8a62', '#8a5a3b', '#c4452f', '#6f55c9', '#c23b78'];
-export const ACCENTS: Record<string, string> = { nila: '#5b3bc4', ocean: '#1f6fb0', acacia: '#1b7f55', henna: '#b83d2b', saffron: '#96690a', rose: '#b03570' };
+export const HUES = ['#256a2e', '#2a5a86', '#8a6420', '#1d6a72', '#4a6b2a', '#75503a', '#94402f', '#4b4b78', '#86345a'];
+export const ACCENTS: Record<string, string> = { nila: '#256a2e', ocean: '#2a5f94', acacia: '#17706a', henna: '#a33c2c', saffron: '#86600f', rose: '#97345f' };
 
 export const randomAvatar = () => ['v1', STYLES, CLOTHS, EYES, SKINS, BGS].map((n) => (typeof n === 'number' ? Math.floor(Math.random() * n) : n)).join('-');
 export const LIBRARY = ['0-0-0-1-4', '1-6-1-3-0', '2-3-4-2-5', '3-4-0-0-1', '4-5-5-3-2', '5-1-0-2-3', '6-2-2-1-7', '7-7-3-4-5', '8-8-1-0-4', '9-0-4-2-3', '10-9-0-4-1', '11-4-1-1-0', '0-2-3-3-1', '1-8-0-1-2', '7-1-1-0-4', '3-6-5-2-7', '6-5-1-4-0', '2-9-2-0-3', '5-3-3-3-5', '9-4-1-1-7'].map((x) => 'v1-' + x);
@@ -36,8 +36,8 @@ export function Veiled({ size = 40 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 80 80" className="shrink-0 rounded-full" aria-hidden>
       <rect width="80" height="80" fill="var(--veil)" />
       <path d="M8 80C9 60 18 57 20 40 21 24 28 13 40 13s19 11 20 27c2 17 11 20 12 40z" fill="var(--brand)" />
-      <path d="M21 40c9 7 29 7 38 0M20 49c11 8 29 8 40 0M15 60c14 9 36 9 50 0" fill="none" stroke="var(--veil)" strokeWidth="2" strokeLinecap="round" opacity=".55" />
-      <path d="M27 31.5q13-6 26 0" fill="none" stroke="var(--veil)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M21 40c9 7 29 7 38 0M20 49c11 8 29 8 40 0M15 60c14 9 36 9 50 0" fill="none" stroke="var(--brand-ink)" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+      <path d="M27 31.5q13-6 26 0" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -67,7 +67,7 @@ export const Character = memo(function Character({ code, size = 40 }: { code: st
 export const FRAMES = ['none', 'nila', 'henna', 'dots', 'gold', 'woven', 'stars'];
 export const PREMIUM_FRAMES = ['gold', 'woven', 'stars'];
 function Ring({ f }: { f: string }) {
-  const c = { nila: '#7a5be0', henna: '#c4452f', dots: '#1f8a62', gold: '#d9a11c', woven: '#5b3bc4', stars: '#c23b78' }[f] ?? '#5b3bc4';
+  const c = { nila: '#3f9a4c', henna: '#c4452f', dots: '#5cc4b0', gold: '#d9a11c', woven: '#6fcb7e', stars: '#c9517f' }[f] ?? '#3f9a4c';
   const dash = { dots: '0.1 7.03', woven: '6 3.42', stars: '1.5 5' }[f];
   return <svg viewBox="0 0 100 100" className="pointer-events-none absolute -inset-[9%] h-[118%] w-[118%]" aria-hidden><circle cx="50" cy="50" r="47" fill="none" stroke={c} strokeWidth={f === 'stars' ? 6 : 4} strokeDasharray={dash} strokeLinecap={f === 'dots' ? 'round' : 'butt'} />{f === 'gold' && <circle cx="50" cy="50" r="43.5" fill="none" stroke="#f5d67b" strokeWidth="1.5" />}</svg>;
 }
@@ -94,7 +94,7 @@ export const Cover = memo(function Cover({ code, className = '' }: { code: strin
   return <svg className={className} aria-hidden preserveAspectRatio="xMidYMid slice"><defs><pattern id={id} width="48" height="48" patternUnits="userSpaceOnUse">{motif}</pattern></defs><rect width="100%" height="100%" fill={c} /><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>;
 });
 
-/** The logo: the letter م, whose round head is a speech bubble and whose two eyes look back at you. */
+/** The logo: the letter م as a speech bubble with two eyes, white on a green tile. */
 export function Mark({ size = 28 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden><path d="M38 40H21Q11 40 11 50V58" fill="none" stroke="var(--brand)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><circle cx="38" cy="26" r="23" fill="var(--brand)" /><rect x="27" y="18" width="7.5" height="15" rx="3.75" fill="var(--bg)" /><rect x="41.5" y="18" width="7.5" height="15" rx="3.75" fill="var(--bg)" /></svg>;
+  return <svg width={size} height={size} viewBox="0 0 64 64" className="shrink-0" aria-hidden><rect width="64" height="64" rx="15" fill="var(--brand)" /><g transform="translate(12.5 12.5) scale(.62)"><path d="M38 40H21Q11 40 11 50V58" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><circle cx="38" cy="26" r="23" fill="#fff" /><rect x="27" y="18" width="7.5" height="15" rx="3.75" fill="var(--brand)" /><rect x="41.5" y="18" width="7.5" height="15" rx="3.75" fill="var(--brand)" /></g></svg>;
 }

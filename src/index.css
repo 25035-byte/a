@@ -11,22 +11,28 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Palette: nila (the indigo cloth of the Sahara) carries the brand; henna, acacia and saffron
-   are reserved for like, repost and the daily question. */
-:root {
-  --bg: #ffffff; --surface: #f5f4f9; --raised: #ffffff; --line: #e8e5f0; --ink: #1d1729; --muted: #6a637c;
-  --brand: #5b3bc4; --on-brand: #ffffff; --soft: #eeeafb; --brand-ink: #4a2db0;
-  --henna: #c03a2b; --acacia: #1b7f55; --saffron: #9a6a00; --saffron-soft: #fdf3dc; --danger: #b3261e; --veil: #ddd5f6;
-}
-.dark {
-  --bg: #141019; --surface: #1e1926; --raised: #231d2d; --line: #2f283b; --ink: #f1eef7; --muted: #a59cb8;
-  --brand: #7c5ce6; --on-brand: #ffffff; --soft: #2b2244; --brand-ink: #b9a5ff;
-  --henna: #ff7d6b; --acacia: #58c795; --saffron: #f0bf55; --saffron-soft: #2f2614; --danger: #ff8a80; --veil: #42356b;
+/* Dark is the default. Green #256A2E fills buttons and active items under white text (6.6:1). As small
+   text on dark it would reach only 2.6:1, so links use --brand-ink, a lighter step of the same green. */
+:root, .dark {
+  --bg: #101014; --side: #15151b; --card: #1c1c24; --raised: #1c1c24; --surface: #1c1c24; --line: #292933;
+  --ink: #ffffff; --muted: #a5a5b5;
+  --brand: #256a2e; --brand-hover: #307d3a; --on-brand: #ffffff; --soft: #1b2e20; --brand-ink: #6fcb7e; --veil: #1d3523;
+  --henna: #ff7d6b; --acacia: #5cc4b0; --saffron: #e5b454; --saffron-soft: #2a2519; --danger: #ff8a80;
   color-scheme: dark;
 }
+.light {
+  --bg: #ffffff; --side: #ffffff; --card: #ffffff; --raised: #ffffff; --surface: #f3f4f3; --line: #e2e5e2;
+  --ink: #15171a; --muted: #5d6266;
+  --brand: #256a2e; --brand-hover: #307d3a; --on-brand: #ffffff; --soft: #e6f1e8; --brand-ink: #256a2e; --veil: #cfe3d2;
+  --henna: #c03a2b; --acacia: #12766a; --saffron: #8a5f00; --saffron-soft: #fbf3e0; --danger: #b3261e;
+  color-scheme: light;
+}
+/* On a card or a sheet, fills step up one level so they stay visible */
+.card { background: var(--card); }
+:root:not(.light) .card { --surface: #292933; }
 @theme inline {
   --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line);
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-side: var(--side); --color-card: var(--card); --color-brand-hover: var(--brand-hover); --color-line: var(--line);
   --color-ink: var(--ink); --color-muted: var(--muted); --color-brand: var(--brand); --color-on-brand: var(--on-brand);
   --color-soft: var(--soft); --color-brand-ink: var(--brand-ink); --color-henna: var(--henna); --color-acacia: var(--acacia);
   --color-saffron: var(--saffron); --color-saffron-soft: var(--saffron-soft); --color-danger: var(--danger); --color-veil: var(--veil);
@@ -37,23 +43,24 @@
   body { @apply bg-bg text-ink font-sans text-[15px] leading-6 antialiased; overscroll-behavior-y: none; }
   button, a, label, [role='button'] { touch-action: manipulation; }
   button:not(:disabled), [role='button'] { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; border-radius: 6px; }
   input, textarea, select { font-size: 16px; } /* 16px stops iOS from zooming in on focus */
   input:focus-visible, textarea:focus-visible { outline: none; }
   ::placeholder { color: var(--muted); opacity: 1; }
   ::selection { background: var(--veil); }
 }
-/* Buttons read as keys: a darker lower edge that sinks when pressed. Filters and choices stay flat pills. */
+/* Flat buttons: one fill, one hover step, no shadow */
 @layer components {
-  .btn { --edge: rgb(0 0 0 / 0.26); @apply relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl font-bold;
-    box-shadow: inset 0 -3px 0 var(--edge); padding-bottom: 3px; transition: transform 90ms, box-shadow 90ms, opacity 150ms, filter 150ms; }
-  .btn:hover:not(:disabled) { filter: brightness(1.06); }
-  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--edge); }
+  .btn { @apply relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg font-semibold; transition: background-color 140ms, border-color 140ms, opacity 140ms; }
+  .btn:active:not(:disabled) { opacity: 0.8; }
   .btn-solid { @apply bg-brand text-on-brand; }
-  .btn-soft { @apply bg-soft text-brand-ink; --edge: color-mix(in srgb, var(--brand) 26%, transparent); }
-  .btn-line { @apply bg-bg text-ink; --edge: var(--line); border: 1.5px solid var(--line); }
-  .btn-danger { @apply bg-bg text-danger; --edge: color-mix(in srgb, var(--danger) 30%, transparent); border: 1.5px solid color-mix(in srgb, var(--danger) 42%, transparent); }
-  .btn-white { background: #fff; color: #4a2db0; --edge: rgb(74 45 176 / 0.25); }
+  .btn-solid:hover:not(:disabled) { background: var(--brand-hover); }
+  .btn-soft { @apply bg-soft text-brand-ink; border: 1px solid color-mix(in srgb, var(--brand) 70%, transparent); }
+  .btn-soft:hover:not(:disabled) { @apply bg-brand text-on-brand; }
+  .btn-line { @apply text-ink; border: 1px solid var(--line); }
+  .btn-line:hover:not(:disabled) { border-color: var(--muted); }
+  .btn-danger { @apply text-danger; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); }
+  .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 12%, transparent); }
 }
 @layer utilities {
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
@@ -64,7 +71,7 @@
   /* The veil: a woven edge that marks anonymous writing, and nothing else in the app */
   .veil { position: relative; }
   .veil::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px;
-    background: repeating-linear-gradient(135deg, var(--brand) 0 2px, var(--veil) 2px 5px); }
+    background: repeating-linear-gradient(135deg, var(--brand-ink) 0 2px, var(--veil) 2px 5px); }
   .skeleton { @apply bg-surface rounded-md; animation: pulse 1.4s ease-in-out infinite; }
 }
 @keyframes pulse { 50% { opacity: 0.45; } }

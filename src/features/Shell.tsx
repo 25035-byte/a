@@ -35,28 +35,28 @@ const useNavItems = () => {
 export function Shell() {
   const { t } = useT(); const { main, more, me } = useNavItems(); const loc = useLocation(); const online = useStore((s) => s.online);
   const chat = /^\/messages\/.+/.test(loc.pathname); const wide = loc.pathname.startsWith('/messages') || loc.pathname.startsWith('/admin'); const bottom = !chat && !/^\/(post|settings|admin)\b/.test(loc.pathname);
-  const row = ({ isActive }: { isActive: boolean }) => `tap relative flex h-12 items-center gap-4 rounded-full px-3 text-[17px] hover:bg-surface xl:pe-6 ${isActive ? 'font-bold' : ''}`;
+  const row = ({ isActive }: { isActive: boolean }) => `tap relative flex h-12 items-center gap-4 rounded-lg px-3 text-base xl:pe-6 ${isActive ? 'bg-brand font-semibold text-on-brand' : 'text-muted hover:bg-surface hover:text-ink'}`;
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1240px] justify-center">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-bg focus:p-3">{t('تخطَّ إلى المحتوى', 'Aller au contenu')}</a>
       {me && <Live />}
-      <nav aria-label={t('التنقل', 'Navigation')} className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto px-2 py-3 md:flex md:w-[72px] xl:w-[250px]">
-        <Link to="/" aria-label="مجهول" className="mb-3 flex h-12 items-center gap-2.5 px-2.5"><Mark size={32} /><span className="hidden text-2xl font-bold xl:block">مجهول</span></Link>
-        {[...main, ...more].map(([to, l, I, n]) => <NavLink key={to} to={to} end={to === '/'} className={row} aria-label={l}>{({ isActive }) => <><span className="relative"><I size={25} strokeWidth={isActive ? 2.5 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute -end-2 -top-1.5 outline-2 outline-bg" /></span><span className="hidden xl:block">{l}</span></>}</NavLink>)}
-        <Button onClick={compose} aria-label={t('منشور جديد', 'Publier')} className="mt-4 h-12! w-12 px-0! xl:w-full"><Plus size={22} /><span className="hidden text-base xl:block">{t('منشور جديد', 'Publier')}</span></Button>
+      <nav aria-label={t('التنقل', 'Navigation')} className="sticky top-0 hidden h-dvh shrink-0 flex-col gap-1 overflow-y-auto border-s border-line bg-side px-3 py-3 md:flex md:w-[76px] xl:w-[250px]">
+        <Link to="/" aria-label="مجهول" className="mb-3 flex h-12 items-center gap-3 px-2.5"><Mark size={32} /><span className="hidden text-2xl font-bold xl:block">مجهول</span></Link>
+        {[...main, ...more].map(([to, l, I, n]) => <NavLink key={to} to={to} end={to === '/'} className={row} aria-label={l}>{({ isActive }) => <><span className="relative"><I size={25} strokeWidth={isActive ? 2.5 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute -end-2 -top-1.5 outline-2 outline-side" /></span><span className="hidden xl:block">{l}</span></>}</NavLink>)}
+        <Button onClick={compose} aria-label={t('منشور جديد', 'Publier')} className="mt-3 h-12! w-full px-0!"><Plus size={22} /><span className="hidden text-base xl:block">{t('منشور جديد', 'Publier')}</span></Button>
         <span className="flex-1" />
-        {me && <Link to={`/u/${me.username}`} className="tap flex items-center gap-3 rounded-full p-1.5 hover:bg-surface"><Avatar u={me} size={42} /><span className="hidden min-w-0 xl:block"><span className="block truncate font-semibold leading-5">{me.name}</span><bdi className="block truncate text-[13px] text-muted">@{me.username}</bdi></span></Link>}
+        {me && <Link to={`/u/${me.username}`} className="tap flex items-center gap-3 rounded-lg p-1.5 hover:bg-surface"><Avatar u={me} size={42} /><span className="hidden min-w-0 xl:block"><span className="block truncate font-semibold leading-5">{me.name}</span><bdi className="block truncate text-[13px] text-muted">@{me.username}</bdi></span></Link>}
       </nav>
       <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
-        {!online && <p role="status" className="bg-ink px-4 py-1.5 text-center text-[13px] text-bg">{t('لا يوجد اتصال. ترى آخر ما تم تحميله.', 'Hors connexion. Contenu déjà chargé.')}</p>}
+        {!online && <p role="status" className="border-b border-line bg-card px-4 py-1.5 text-center text-[13px] text-ink">{t('لا يوجد اتصال. ترى آخر ما تم تحميله.', 'Hors connexion. Contenu déjà chargé.')}</p>}
         <Outlet />
       </main>
       {!wide && <Aside />}
       {bottom && (
-        <nav aria-label={t('التنقل الرئيسي', 'Navigation principale')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg pb-safe md:hidden">
+        <nav aria-label={t('التنقل الرئيسي', 'Navigation principale')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-side pb-safe md:hidden">
           <div className="mx-auto grid h-[58px] max-w-lg grid-cols-5">
             {main.slice(0, 2).map((x) => <TabLink key={x[0]} x={x} />)}
-            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="btn btn-solid h-10 w-13"><Plus size={23} strokeWidth={2.3} /></span></button>
+            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="btn btn-solid h-10 w-12"><Plus size={23} strokeWidth={2.3} /></span></button>
             {main.slice(2).map((x) => <TabLink key={x[0]} x={x} />)}
           </div>
         </nav>)}
@@ -64,13 +64,13 @@ export function Shell() {
   );
 }
 function TabLink({ x: [to, l, I, n] }: { x: readonly [string, string, typeof House, number] }) {
-  return <NavLink to={to} end={to === '/'} onClick={() => { if (location.pathname === to) scrollTo({ top: 0, behavior: 'smooth' }); }} className={({ isActive }) => `tap flex flex-col items-center justify-center gap-0.5 text-[11px] leading-4 ${isActive ? 'font-semibold text-brand-ink' : 'text-muted'}`}>{({ isActive }) => <><span className="relative"><I size={23} strokeWidth={isActive ? 2.4 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute -end-2.5 -top-1.5 outline-2 outline-bg" /></span>{l}</>}</NavLink>;
+  return <NavLink to={to} end={to === '/'} onClick={() => { if (location.pathname === to) scrollTo({ top: 0, behavior: 'smooth' }); }} className={({ isActive }) => `tap flex flex-col items-center justify-center gap-0.5 text-[11px] leading-4 ${isActive ? 'font-semibold text-ink' : 'text-muted'}`}>{({ isActive }) => <><span className={`relative flex h-7 w-12 items-center justify-center rounded-lg ${isActive ? 'bg-brand text-on-brand' : ''}`}><I size={22} strokeWidth={isActive ? 2.4 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute end-0 -top-1.5 outline-2 outline-side" /></span>{l}</>}</NavLink>;
 }
 function Aside() {
   const { t } = useT(); const tags = useTags().data; const people = usePeople().data;
   return (
     <aside className="sticky top-0 hidden h-dvh w-[330px] shrink-0 space-y-6 overflow-y-auto py-3 ps-6 pe-2 lg:block">
-      <Link to="/explore?focus=1" className="flex h-11 items-center gap-3 rounded-full bg-surface px-4 text-muted"><Search size={18} />{t('ابحث في مجهول', 'Rechercher')}</Link>
+      <Link to="/explore?focus=1" className="flex h-11 items-center gap-3 rounded-lg border border-line bg-card px-4 text-muted"><Search size={18} />{t('ابحث في مجهول', 'Rechercher')}</Link>
       {!!tags?.length && <section><h2 className="mb-1 px-1 font-semibold">{t('الرائج هذا الأسبوع', 'Tendances de la semaine')}</h2>{tags.slice(0, 6).map((x) => <Link key={x.tag} to={`/tag/${encodeURIComponent(x.tag)}`} className="flex items-center justify-between rounded-lg px-1 py-1.5 hover:bg-surface"><bdi className="truncate font-medium">#{x.tag}</bdi><span className="text-[13px] tabular-nums text-muted">{x.count}</span></Link>)}</section>}
       {!!people?.length && <section className="-mx-3"><h2 className="mb-1 px-4 font-semibold">{t('حسابات قد تهمك', 'Comptes suggérés')}</h2>{people.slice(0, 4).map((u) => <Person key={u.id} u={u}><FollowBtn id={u.id} followed={false} /></Person>)}</section>}
       <p className="flex flex-wrap gap-x-4 px-1 text-[13px] text-muted"><Link to="/legal/privacy" className="hover:underline">{t('الخصوصية', 'Confidentialité')}</Link><Link to="/legal/terms" className="hover:underline">{t('الشروط', 'Conditions')}</Link><Link to="/legal/help" className="hover:underline">{t('المساعدة', 'Aide')}</Link></p>

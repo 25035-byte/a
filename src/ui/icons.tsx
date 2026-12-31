@@ -9,5 +9,5 @@ export const CATS: [string, string, string, string][] = [
 export const catName = (k: string, l: Lang) => { const c = CATS.find((x) => x[0] === k); return c ? c[l === 'ar' ? 1 : 2] : k; };
 export function GroupIcon({ g, size = 44 }: { g: { icon: string | null; hue: number }; size?: number }) {
   const I = ICONS[g.icon ?? 'users'] ?? Users;
-  return <span className="inline-flex shrink-0 items-center justify-center text-white" style={{ width: size, height: size, borderRadius: size * 0.3, background: HUES[g.hue % HUES.length] }}><I size={size * 0.48} strokeWidth={1.9} /></span>;
+  return <span className="inline-flex shrink-0 items-center justify-center text-white" style={{ width: size, height: size, borderRadius: size * 0.22, background: HUES[g.hue % HUES.length] }}><I size={size * 0.48} strokeWidth={1.9} /></span>;
 }

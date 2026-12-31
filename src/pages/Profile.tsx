@@ -28,7 +28,7 @@ export default function ProfilePage() {
   const none = (x: string) => <Empty title={x} />;
   const stat = (n: number, l: string, f?: () => void) => <button type="button" disabled={!f} onClick={f} className="text-start"><span className="font-bold tabular-nums">{num(n)}</span> <span className="text-sm text-muted">{l}</span></button>;
   return (
-    <div style={{ '--brand': accent, ...(p.accent !== 'nila' ? { '--brand-ink': `color-mix(in srgb, ${accent} 65%, var(--ink))`, '--soft': `color-mix(in srgb, ${accent} 14%, var(--bg))` } : {}) } as CSSProperties}>
+    <div style={{ '--brand': accent, ...(p.accent !== 'nila' ? { '--brand-ink': `color-mix(in srgb, ${accent} 50%, var(--ink))`, '--soft': `color-mix(in srgb, ${accent} 22%, var(--bg))` } : {}) } as CSSProperties}>
       <Head title={p.name} sub={<bdi>@{p.username}</bdi>}><IconBtn label={t('مشاركة الحساب', 'Partager le compte')} onClick={() => setQr(true)}><Share size={20} /></IconBtn>{p.is_me ? <IconBtn label={t('الإعدادات', 'Paramètres')} onClick={() => nav('/settings')}><Settings size={20} /></IconBtn> : <IconBtn label={t('خيارات', 'Options')} onClick={() => setMenu(true)}><MoreHorizontal size={21} /></IconBtn>}</Head>
       <Cover code={p.cover} className="block h-32 w-full md:h-44" />
       <div className="px-4 pb-4">
@@ -55,8 +55,8 @@ export default function ProfilePage() {
   );
 }
 export function ShareSheet({ open, onClose, url, name, p }: { open: boolean; onClose: () => void; url: string; name: string; p: { avatar: string; frame: string } }) {
-  const { t } = useT(); const [svg, setSvg] = useState(''); useEffect(() => { if (open) void QR.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'H', color: { dark: '#2b1b66', light: '#ffffff' } }).then(setSvg); }, [open, url]);
-  const save = () => void QR.toDataURL(url, { width: 1024, margin: 2, color: { dark: '#2b1b66', light: '#ffffff' } }).then(async (d) => saveBlob(await (await fetch(d)).blob(), 'majhoul-qr.png'));
+  const { t } = useT(); const [svg, setSvg] = useState(''); useEffect(() => { if (open) void QR.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'H', color: { dark: '#12351a', light: '#ffffff' } }).then(setSvg); }, [open, url]);
+  const save = () => void QR.toDataURL(url, { width: 1024, margin: 2, color: { dark: '#12351a', light: '#ffffff' } }).then(async (d) => saveBlob(await (await fetch(d)).blob(), 'majhoul-qr.png'));
   return <Sheet open={open} onClose={onClose} title={t('مشاركة', 'Partager')}><div className="relative mx-auto w-56 rounded-3xl bg-white p-3"><div dangerouslySetInnerHTML={{ __html: svg }} /><span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white p-1"><Avatar u={{ avatar: p.avatar }} size={44} /></span></div><p className="mt-3 text-center font-semibold">{name}</p><p dir="ltr" className="truncate text-center text-sm text-muted">{url.replace(/^https?:\/\//, '')}</p><div className="mt-4 flex gap-2"><Button className="flex-1" onClick={() => share(url, name, t('نُسخ الرابط', 'Lien copié'))}>{t('مشاركة الرابط', 'Partager le lien')}</Button><Button v="line" className="flex-1" onClick={() => copy(url, t('نُسخ الرابط', 'Lien copié'))}>{t('نسخ', 'Copier')}</Button></div><button type="button" onClick={save} className="mt-3 h-9 w-full text-sm font-medium text-brand-ink">{t('حفظ رمز QR كصورة', 'Enregistrer le QR code')}</button></Sheet>;
 }
 function Replies({ username }: { username: string }) {

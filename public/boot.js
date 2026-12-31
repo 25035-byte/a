@@ -2,10 +2,11 @@
 (function () {
   try {
     var s = JSON.parse(localStorage.getItem('mj_prefs') || '{}');
-    var d = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    var th = s.v === 2 ? s.theme : 'dark';
+    var d = th === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : th !== 'light';
     var fr = s.lang ? s.lang === 'fr' : /^fr/i.test(navigator.language);
     var h = document.documentElement;
-    h.classList.toggle('dark', d); h.lang = fr ? 'fr' : 'ar'; h.dir = fr ? 'ltr' : 'rtl';
-    document.querySelector('meta[name=theme-color]').content = d ? '#141019' : '#ffffff';
+    h.classList.toggle('dark', d); h.classList.toggle('light', !d); h.lang = fr ? 'fr' : 'ar'; h.dir = fr ? 'ltr' : 'rtl';
+    document.querySelector('meta[name=theme-color]').content = d ? '#101014' : '#ffffff';
   } catch (e) {}
 })();

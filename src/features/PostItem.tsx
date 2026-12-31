@@ -19,7 +19,7 @@ export function Images({ images }: { images: Img[] }) {
   if (!n) return null;
   return (
     <>
-      <div className={`mt-2.5 overflow-hidden rounded-2xl border border-line ${n > 1 ? 'grid grid-cols-2 gap-0.5' : ''}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`mt-2.5 overflow-hidden rounded-xl border border-line ${n > 1 ? 'grid grid-cols-2 gap-0.5' : ''}`} onClick={(e) => e.stopPropagation()}>
         {images.map((m, i) => (
           <button key={m.path} type="button" aria-label={t(`فتح الصورة ${i + 1}`, `Ouvrir l’image ${i + 1}`)} onClick={() => setAt(i)} className={`block w-full bg-surface ${n === 3 && i === 0 ? 'row-span-2' : ''}`}
             style={n === 1 ? { aspectRatio: `${Math.max(0.75, Math.min(1.9, m.w / m.h))}` } : { aspectRatio: n === 3 && i === 0 ? undefined : '1.15' }}>
@@ -49,9 +49,9 @@ export function PollView({ post }: { post: Post }) {
   return (
     <div className="mt-2.5 space-y-1.5" onClick={(e) => e.stopPropagation()}>
       {p.options.map((o, i) => {
-        if (!p.counts) return <button key={i} type="button" onClick={() => vote(i)} className="tap flex min-h-10 w-full items-center justify-center rounded-xl border border-brand/50 px-4 py-1.5 text-sm font-medium text-brand-ink hover:bg-soft"><bdi>{o}</bdi></button>;
+        if (!p.counts) return <button key={i} type="button" onClick={() => vote(i)} className="tap flex min-h-10 w-full items-center justify-center rounded-lg border border-line px-4 py-1.5 text-sm font-medium text-ink hover:border-brand hover:bg-soft"><bdi>{o}</bdi></button>;
         const pc = p.total ? Math.round((p.counts[i] / p.total) * 100) : 0;
-        return <div key={i} className="relative flex min-h-10 items-center justify-between gap-3 overflow-hidden rounded-xl bg-surface px-3.5 py-1.5 text-sm"><motion.div initial={{ width: 0 }} animate={{ width: `${pc}%` }} transition={{ duration: 0.45, ease: 'easeOut' }} className={`absolute inset-y-0 start-0 ${p.counts[i] === max && p.total ? 'bg-veil' : 'bg-line'}`} /><span className={`relative ${p.voted === i ? 'font-semibold' : ''}`}><bdi>{o}</bdi>{p.voted === i && <span className="ms-2 text-xs text-brand-ink">{t('صوتك', 'Votre vote')}</span>}</span><span className="relative font-medium tabular-nums">{pc}%</span></div>;
+        return <div key={i} className="relative flex min-h-10 items-center justify-between gap-3 overflow-hidden rounded-lg bg-bg px-3.5 py-1.5 text-sm"><motion.div initial={{ width: 0 }} animate={{ width: `${pc}%` }} transition={{ duration: 0.45, ease: 'easeOut' }} className={`absolute inset-y-0 start-0 ${p.counts[i] === max && p.total ? 'bg-brand' : 'bg-line'}`} /><span className={`relative ${p.voted === i ? 'font-semibold' : ''}`}><bdi>{o}</bdi>{p.voted === i && <span className="ms-2 text-xs opacity-80">{t('صوتك', 'Votre vote')}</span>}</span><span className="relative font-medium tabular-nums">{pc}%</span></div>;
       })}
       <p className="text-[13px] text-muted">{count(p.total, 'صوت واحد', 'صوتان', 'أصوات', 'صوتًا', 'vote', 'votes')}{t('، ', ', ')}{p.closed ? t('انتهى التصويت', 'terminé') : left < 1 ? t('ينتهي خلال أقل من ساعة', 'moins d’une heure restante') : left < 24 ? t(`ينتهي بعد ${Math.ceil(left)} س`, `encore ${Math.ceil(left)} h`) : t(`ينتهي بعد ${Math.ceil(left / 24)} ي`, `encore ${Math.ceil(left / 24)} j`)}</p>
     </div>
@@ -76,7 +76,7 @@ export const PostItem = memo(function PostItem({ post, detail, showGroup = true 
   const who = post.author ? `/u/${post.author.username}` : null;
   const av = <Avatar u={post.author} size={detail ? 44 : 40} />;
   return (
-    <article onClick={open} className={`border-b border-line px-4 pb-1.5 pt-3.5 ${detail ? '' : 'cursor-pointer'} ${post.anon ? 'veil' : ''}`}>
+    <article onClick={open} className={`card border-b border-line px-4 pb-1.5 pt-3.5 ${detail ? '' : 'cursor-pointer'} ${post.anon ? 'veil' : ''}`}>
       {post.reposted_by && <p className="mb-1.5 flex items-center gap-2 ps-6 text-[13px] text-muted"><Repeat2 size={15} /><span className="truncate">{t(`${post.reposted_by.name} أعاد النشر`, `${post.reposted_by.name} a republié`)}</span></p>}
       {post.pinned && <p className="mb-1.5 flex items-center gap-2 ps-6 text-[13px] text-muted"><Pin size={14} />{t('مثبّت', 'Épinglé')}</p>}
       <div className="flex gap-3">
@@ -98,7 +98,7 @@ export const PostItem = memo(function PostItem({ post, detail, showGroup = true 
             </div>
             <IconBtn label={t('خيارات المنشور', 'Options')} onClick={(e) => { e.stopPropagation(); setMenu(true); }} className="-me-2.5 -mt-2 size-9! text-muted"><MoreHorizontal size={19} /></IconBtn>
           </div>
-          {(post.ask_body || post.question) && <div dir="auto" className={`mt-1.5 rounded-xl px-3.5 py-2.5 text-sm font-medium ${post.question ? 'bg-saffron-soft text-saffron' : 'bg-soft text-brand-ink'}`}>{post.ask_body ?? (ar ? post.question!.ar : post.question!.fr)}</div>}
+          {(post.ask_body || post.question) && <div dir="auto" className={`mt-1.5 rounded-lg px-3.5 py-2.5 text-sm font-medium ${post.question ? 'bg-surface text-ink' : 'bg-soft text-brand-ink'}`}>{post.ask_body ?? (ar ? post.question!.ar : post.question!.fr)}</div>}
           {post.body && <div className={`mt-1 ${detail ? 'text-[17px] leading-7' : ''}`}><Rich text={post.body} clamp={detail ? undefined : 420} /></div>}
           <Images images={post.images} />
           {post.poll && <PollView post={post} />}
