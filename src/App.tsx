@@ -12,9 +12,9 @@ import { Button, Empty, PostSkeleton, Toasts } from '@/ui/kit';
 
 const L = <K extends string>(f: () => Promise<Record<K, React.ComponentType>>, k: K) => lazy(async () => ({ default: (await f())[k] }));
 const auth = () => import('@/pages/Auth'), explore = () => import('@/pages/Explore');
-const Welcome = L(auth, 'Welcome'), Login = L(auth, 'Login'), Register = L(auth, 'Register'), Recover = L(auth, 'Recover'), Banned = L(auth, 'Banned');
+const Welcome = L(auth, 'Welcome'), Login = L(auth, 'Login'), Register = L(auth, 'Register'), Recover = L(auth, 'Recover'), LegacyRecover = L(auth, 'LegacyRecover'), Banned = L(auth, 'Banned');
 const Shell = lazy(() => import('@/features/Shell').then((m) => ({ default: m.Shell }))), Home = lazy(() => import('@/pages/Home'));
-const Explore = lazy(explore), TagPage = L(explore, 'TagPage'), Confessions = L(explore, 'Confessions'), Today = L(explore, 'Today'), QuestionPage = L(explore, 'QuestionPage');
+const Explore = lazy(explore), TagPage = L(explore, 'TagPage'), Confessions = L(explore, 'Confessions'), Today = L(explore, 'Today');
 const PostPage = lazy(() => import('@/pages/PostPage')), Groups = lazy(() => import('@/pages/Groups')), GroupPage = lazy(() => import('@/pages/GroupPage')), JoinPage = L(() => import('@/pages/GroupPage'), 'JoinPage');
 const Messages = lazy(() => import('@/pages/Messages')), Profile = lazy(() => import('@/pages/Profile')), Notifications = lazy(() => import('@/pages/Notifications')), Inbox = lazy(() => import('@/pages/InboxPage')), Ask = lazy(() => import('@/pages/AskPage'));
 const Settings = lazy(() => import('@/pages/Settings')), Admin = lazy(() => import('@/pages/Admin')), Legal = lazy(() => import('@/pages/Legal'));
@@ -47,10 +47,10 @@ function Pages() {
     <Guard path={l.pathname}><Suspense fallback={<div className="mx-auto max-w-[620px]"><PostSkeleton /></div>}>
       <Routes>
         <Route path="/ask/:username" element={<Ask />} /><Route path="/legal/:doc" element={<Legal />} />
-        {guest ? <><Route path="/" element={<Welcome />} /><Route path="/login" element={<Login />} /><Route path="/register" element={<Register />} /><Route path="/recover" element={<Recover />} />
+        {guest ? <><Route path="/" element={<Welcome />} /><Route path="/login" element={<Login />} /><Route path="/register" element={<Register />} /><Route path="/recover" element={<Recover />} /><Route path="/recover/legacy" element={<LegacyRecover />} />
           <Route path="/post/:id" element={<div className="mx-auto max-w-[620px]"><PostPage /></div>} /><Route path="/u/:username" element={<div className="mx-auto max-w-[620px]"><Profile /></div>} /></> : null}
         <Route element={p(<Suspense fallback={<PostSkeleton />}><Shell /></Suspense>)}>
-          <Route path="/" element={<Home />} /><Route path="/explore" element={<Explore />} /><Route path="/tag/:tag" element={<TagPage />} /><Route path="/confessions" element={<Confessions />} /><Route path="/today" element={<Today />} /><Route path="/question" element={<QuestionPage />} />
+          <Route path="/" element={<Home />} /><Route path="/explore" element={<Explore />} /><Route path="/tag/:tag" element={<TagPage />} /><Route path="/confessions" element={<Confessions />} /><Route path="/today" element={<Today />} /><Route path="/question" element={<Navigate to="/" replace />} />
           <Route path="/post/:id" element={<PostPage />} /><Route path="/groups" element={<Groups />} /><Route path="/g/:slug" element={<GroupPage />} /><Route path="/join/:code" element={<JoinPage />} />
           <Route path="/messages" element={<Messages />} /><Route path="/messages/:id" element={<Messages />} /><Route path="/u/:username" element={<Profile />} /><Route path="/notifications" element={<Notifications />} /><Route path="/inbox" element={<Inbox />} />
           <Route path="/settings" element={<Settings />} /><Route path="/settings/:page" element={<Settings />} /><Route path="/admin" element={<Admin />} />
