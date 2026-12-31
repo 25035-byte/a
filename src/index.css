@@ -43,6 +43,18 @@
   ::placeholder { color: var(--muted); opacity: 1; }
   ::selection { background: var(--veil); }
 }
+/* Buttons read as keys: a darker lower edge that sinks when pressed. Filters and choices stay flat pills. */
+@layer components {
+  .btn { --edge: rgb(0 0 0 / 0.26); @apply relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl font-bold;
+    box-shadow: inset 0 -3px 0 var(--edge); padding-bottom: 3px; transition: transform 90ms, box-shadow 90ms, opacity 150ms, filter 150ms; }
+  .btn:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--edge); }
+  .btn-solid { @apply bg-brand text-on-brand; }
+  .btn-soft { @apply bg-soft text-brand-ink; --edge: color-mix(in srgb, var(--brand) 26%, transparent); }
+  .btn-line { @apply bg-bg text-ink; --edge: var(--line); border: 1.5px solid var(--line); }
+  .btn-danger { @apply bg-bg text-danger; --edge: color-mix(in srgb, var(--danger) 30%, transparent); border: 1.5px solid color-mix(in srgb, var(--danger) 42%, transparent); }
+  .btn-white { background: #fff; color: #4a2db0; --edge: rgb(74 45 176 / 0.25); }
+}
 @layer utilities {
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
   .pt-safe { padding-top: env(safe-area-inset-top); }

@@ -7,16 +7,16 @@ import { useT } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 
 type V = 'solid' | 'soft' | 'line' | 'ghost' | 'danger';
-const look: Record<V, string> = { solid: 'bg-brand text-on-brand', soft: 'bg-soft text-brand-ink', line: 'border border-line text-ink', ghost: 'text-ink', danger: 'border border-danger/40 text-danger' };
+const look: Record<V, string> = { solid: 'btn btn-solid', soft: 'btn btn-soft', line: 'btn btn-line', ghost: 'tap inline-flex items-center justify-center gap-1.5 rounded-xl font-bold', danger: 'btn btn-danger' };
 export function Button({ v = 'solid', size = 'md', busy, className = '', children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { v?: V; size?: 'sm' | 'md'; busy?: boolean }) {
   return (
-    <button type="button" {...p} disabled={p.disabled || busy} className={`tap inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold disabled:opacity-45 ${size === 'sm' ? 'h-8 px-3.5 text-[13px]' : 'h-10 px-5 text-sm'} ${look[v]} ${className}`}>
+    <button type="button" {...p} disabled={p.disabled || busy} className={`whitespace-nowrap disabled:opacity-45 ${look[v]} ${size === 'sm' ? 'h-9 rounded-[10px]! px-3.5 text-[13px]' : 'h-11 px-5 text-[15px]'} ${className}`}>
       {busy ? <Spinner size={16} /> : children}
     </button>
   );
 }
 export function IconBtn({ label, className = '', children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
-  return <button type="button" aria-label={label} title={label} {...p} className={`tap relative inline-flex size-10 shrink-0 items-center justify-center rounded-full disabled:opacity-40 ${/\btext-/.test(className) ? '' : 'text-ink'} ${/\bbg-/.test(className) ? '' : 'hover:bg-surface'} ${className}`}>{children}</button>;
+  return <button type="button" aria-label={label} title={label} {...p} className={`${/\bbg-brand\b/.test(className) ? 'btn' : 'tap relative inline-flex shrink-0 items-center justify-center rounded-xl'} size-10 disabled:opacity-40 ${/\btext-/.test(className) ? '' : 'text-ink'} ${/\bbg-/.test(className) ? '' : 'hover:bg-surface'} ${className}`}>{children}</button>;
 }
 export const Spinner = ({ size = 20 }: { size?: number }) => <span role="status" className="inline-block rounded-full border-2 border-current border-e-transparent" style={{ width: size, height: size, animation: 'spin .7s linear infinite' }} />;
 export const Dot = ({ n, className = '' }: { n?: number; className?: string }) => (n ? <span className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-henna px-1 text-[11px] font-semibold leading-none text-white dark:text-bg ${className}`}>{n > 99 ? '99+' : n}</span> : null);

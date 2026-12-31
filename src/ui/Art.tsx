@@ -94,6 +94,7 @@ export const Cover = memo(function Cover({ code, className = '' }: { code: strin
   return <svg className={className} aria-hidden preserveAspectRatio="xMidYMid slice"><defs><pattern id={id} width="48" height="48" patternUnits="userSpaceOnUse">{motif}</pattern></defs><rect width="100%" height="100%" fill={c} /><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>;
 });
 
+/** The logo: the letter م, whose round head is a speech bubble and whose two eyes look back at you. */
 export function Mark({ size = 28 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden><path d="M32 4C16 4 7 15 7 30v14c0 10 10 16 25 16s25-6 25-16V30C57 15 48 4 32 4z" fill="var(--brand)" /><path d="M9 24C22 20 38 14 49 9M13 14c7-2 14-5 20-9" stroke="var(--bg)" strokeWidth="2.6" strokeLinecap="round" fill="none" opacity=".5" /><rect x="13" y="27" width="38" height="16" rx="8" fill="var(--bg)" /><circle cx="24" cy="35" r="4" fill="var(--brand)" /><circle cx="40" cy="35" r="4" fill="var(--brand)" /></svg>;
+  return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden><path d="M38 40H21Q11 40 11 50V58" fill="none" stroke="var(--brand)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><circle cx="38" cy="26" r="23" fill="var(--brand)" /><rect x="27" y="18" width="7.5" height="15" rx="3.75" fill="var(--bg)" /><rect x="41.5" y="18" width="7.5" height="15" rx="3.75" fill="var(--bg)" /></svg>;
 }

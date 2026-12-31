@@ -56,7 +56,7 @@ export function Shell() {
         <nav aria-label={t('التنقل الرئيسي', 'Navigation principale')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg pb-safe md:hidden">
           <div className="mx-auto grid h-[58px] max-w-lg grid-cols-5">
             {main.slice(0, 2).map((x) => <TabLink key={x[0]} x={x} />)}
-            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="flex h-9 w-12 items-center justify-center rounded-[14px] bg-brand text-on-brand"><Plus size={23} strokeWidth={2.3} /></span></button>
+            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="btn btn-solid h-10 w-13"><Plus size={23} strokeWidth={2.3} /></span></button>
             {main.slice(2).map((x) => <TabLink key={x[0]} x={x} />)}
           </div>
         </nav>)}
