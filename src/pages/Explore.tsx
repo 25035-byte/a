@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Search, VenetianMask, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FeedList } from '@/features/FeedList';
-import { DailyQuestion, FollowBtn, GroupRow, JoinBtn, Person, usePeople, useQuestion, useTags } from '@/features/People';
+import { FollowBtn, GroupRow, JoinBtn, Person, usePeople, useTags } from '@/features/People';
 import { AddStory } from '@/features/Stories';
 import { rpc } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
@@ -16,15 +16,14 @@ import { Button, Empty, Head, IconBtn, RowSkeleton, Tabs } from '@/ui/kit';
 
 const H = ({ children }: { children: string }) => <h2 className="px-4 pb-1 pt-5 text-[17px] font-semibold">{children}</h2>;
 export default function Explore() {
-  const { t, lang } = useT(); const [sp, setSp] = useSearchParams(); const [text, setText] = useState(sp.get('q') ?? ''); const q = useDebounced(text.trim(), 350); const [tab, setTab] = useState<'posts' | 'people' | 'groups'>('posts');
+  const { t, lang } = useT(); const [sp, setSp] = useSearchParams(); const [text, setText] = useState(sp.get('q') ?? ''); const q = useDebounced(text.trim(), 350); const tab = (['people','groups'].includes(sp.get('tab') ?? '') ? sp.get('tab') : 'posts') as 'posts' | 'people' | 'groups'; const setTab = (value: typeof tab) => setSp(old => { const next = new URLSearchParams(old); next.set('tab',value); return next; }, {replace:true});
   const tags = useTags().data; const people = usePeople().data; const { data: groups } = useQuery({ queryKey: ['groups', 'suggested', '', ''], queryFn: () => rpc<Group[]>('groups_list', { p_mode: 'suggested' }) });
   const on = q.length > 1;
   return (
     <>
-      <div className="sticky top-0 z-30 bg-bg pt-safe"><div className="flex h-14 items-center px-3"><label className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-surface ps-4 pe-1"><Search size={18} className="shrink-0 text-muted" /><input type="search" enterKeyHint="search" autoFocus={sp.has('focus')} value={text} onChange={(e) => { setText(e.target.value); setSp(e.target.value ? { q: e.target.value } : {}, { replace: true }); }} aria-label={t('بحث', 'Rechercher')} placeholder={t('منشورات، حسابات، مجموعات', 'Publications, comptes, groupes')} className="min-w-0 flex-1 bg-transparent [&::-webkit-search-cancel-button]:hidden" />{text && <IconBtn label={t('مسح', 'Effacer')} onClick={() => { setText(''); setSp({}, { replace: true }); }} className="size-8!"><X size={17} /></IconBtn>}</label></div>
+      <div className="sticky top-0 z-30 bg-bg pt-safe"><div className="flex h-14 items-center px-3"><label className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-surface ps-4 pe-1"><Search size={18} className="shrink-0 text-muted" /><input type="search" enterKeyHint="search" autoFocus={sp.has('focus')} value={text} onChange={(e) => { setText(e.target.value); setSp(e.target.value ? { q: e.target.value, tab } : {}, { replace: true }); }} aria-label={t('بحث', 'Rechercher')} placeholder={t('منشورات، حسابات، مجموعات', 'Publications, comptes, groupes')} className="min-w-0 flex-1 bg-transparent [&::-webkit-search-cancel-button]:hidden" />{text && <IconBtn label={t('مسح', 'Effacer')} onClick={() => { setText(''); setSp({}, { replace: true }); }} className="size-8!"><X size={17} /></IconBtn>}</label></div>
         {on && <Tabs fill value={tab} onChange={setTab} tabs={[['posts', t('المنشورات', 'Publications')], ['people', t('الحسابات', 'Comptes')], ['groups', t('المجموعات', 'Groupes')]]} />}</div>
       {on ? <Results q={q} tab={tab} /> : <>
-        <DailyQuestion />
         <div className="grid grid-cols-2 gap-px border-b border-line bg-line">
           <Link to="/confessions" className="tap flex items-center gap-3 bg-bg px-4 py-3.5 font-semibold"><VenetianMask size={22} className="text-brand-ink" />{t('الفضفضة', 'Confidences')}</Link>
           <Link to="/today" className="tap flex items-center gap-3 bg-bg px-4 py-3.5 font-semibold"><Clock size={21} className="text-acacia" />{t('القصص', 'Stories')}</Link>
@@ -55,4 +54,3 @@ export function Today() {
   const { t } = useT();
   return <><Head title={t('القصص', 'Stories')} sub={t('تختفي بعد 24 ساعة', 'Disparaissent après 24 heures')}><AddStory /></Head><FeedList mode="story" empty={<Empty title={t('لا قصص الآن', 'Aucune story')} text={t('أضف أول قصة، بصورة أو بنص.', 'Ajoutez la première, en image ou en texte.')} />} /></>;
 }
-export function QuestionPage() { const { t } = useT(); const { data } = useQuestion(); const nav = useNavigate(); return <><Head title={t('سؤال اليوم', 'La question du jour')} /><DailyQuestion />{data && <FeedList mode="question" id={data.id} empty={<Empty title={t('لا إجابات بعد', 'Pas encore de réponse')}><Button size="sm" v="line" onClick={() => nav('/')}>{t('العودة إلى الرئيسية', 'Retour à l’accueil')}</Button></Empty>} />}</>; }
