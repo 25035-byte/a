@@ -3,8 +3,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 type Req = IncomingMessage & { query: Record<string, string>; body?: Record<string, unknown> };
-const BASE = process.env.VITE_SUPABASE_URL!;
-const KEY = process.env.VITE_SUPABASE_KEY!;
+// Public values, the same ones the browser receives. Environment variables override them.
+const BASE = process.env.VITE_SUPABASE_URL || 'https://fgvpmnlluqvxcwhcramp.supabase.co';
+const KEY = process.env.VITE_SUPABASE_KEY || 'sb_publishable_B77lA3mB5RZmtIm_77fnuw_qjjkjHmq';
 const COOKIE = 'mj_rt';
 
 export default async function handler(req: Req, res: ServerResponse) {

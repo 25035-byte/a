@@ -1,8 +1,9 @@
 import { useStore } from './store';
 import type { Me } from './types';
 
-const BASE = import.meta.env.VITE_SUPABASE_URL as string;
-const KEY = import.meta.env.VITE_SUPABASE_KEY as string;
+// Public by design: every permission is enforced inside the database.
+const BASE = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://fgvpmnlluqvxcwhcramp.supabase.co';
+const KEY = (import.meta.env.VITE_SUPABASE_KEY as string) || 'sb_publishable_B77lA3mB5RZmtIm_77fnuw_qjjkjHmq';
 export { BASE, KEY };
 
 // The access token lives in memory only. The refresh token is an HttpOnly cookie that scripts cannot read.

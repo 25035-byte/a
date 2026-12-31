@@ -49,7 +49,7 @@ npx vercel dev               # الواجهة ودوال /api معًا
    select net.http_post(url := (select value from app.secrets where key='worker_url'), body := '{"task":"init"}'::jsonb,
      headers := jsonb_build_object('content-type','application/json','x-worker-key',(select value from app.secrets where key='worker_key')));
    ```
-5. اربط المستودع بـ Vercel وأضف `VITE_SUPABASE_URL` و`VITE_SUPABASE_KEY`.
+5. اربط المستودع بـ Vercel. لمشروع Supabase آخر أضف `VITE_SUPABASE_URL` و`VITE_SUPABASE_KEY`.
 6. أنشئ حسابك من الموقع ثم اجعله مديرًا:
    ```sql
    update app.profiles set role = 'admin' where username = 'اسم_المعرف';
