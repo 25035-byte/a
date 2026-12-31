@@ -16,7 +16,7 @@ export function Button({ v = 'solid', size = 'md', busy, className = '', childre
   );
 }
 export function IconBtn({ label, className = '', children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
-  return <button type="button" aria-label={label} title={label} {...p} className={`${/\bbg-brand\b/.test(className) ? 'btn btn-solid' : 'tap relative inline-flex shrink-0 items-center justify-center rounded-lg'} size-10 disabled:opacity-40 ${/\btext-/.test(className) ? '' : 'text-ink'} ${/\bbg-/.test(className) ? '' : 'hover:bg-surface'} ${className}`}>{children}</button>;
+  return <button type="button" aria-label={label} title={label} {...p} className={`${/\bbg-brand\b/.test(className) ? 'btn btn-solid' : 'tap relative inline-flex shrink-0 items-center justify-center rounded-lg'} size-11 disabled:opacity-40 ${/\btext-/.test(className) ? '' : 'text-ink'} ${/\bbg-/.test(className) ? '' : 'hover:bg-surface'} ${className}`}>{children}</button>;
 }
 export const Spinner = ({ size = 20 }: { size?: number }) => <span role="status" className="inline-block rounded-full border-2 border-current border-e-transparent" style={{ width: size, height: size, animation: 'spin .7s linear infinite' }} />;
 export const Dot = ({ n, className = '' }: { n?: number; className?: string }) => (n ? <span className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-henna px-1 text-[11px] font-semibold leading-none text-white dark:text-[#101014] ${className}`}>{n > 99 ? '99+' : n}</span> : null);
@@ -24,7 +24,7 @@ export const Dot = ({ n, className = '' }: { n?: number; className?: string }) =
 const box = 'w-full rounded-lg border border-line bg-bg px-3.5 text-ink transition-colors focus:border-brand disabled:opacity-60';
 export function Field({ label, hint, error, children, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; error?: string | null; children?: ReactNode }) {
   const id = useId();
-  return <div><label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label><div className="relative" dir={p.dir}><input id={id} {...p} aria-invalid={!!error} aria-describedby={id + 'h'} className={`${box} h-11 ${error ? 'border-danger' : ''} ${p.className ?? ''}`} />{children}</div>{(error || hint) && <p id={id + 'h'} className={`mt-1 text-[13px] leading-5 ${error ? 'text-danger' : 'text-muted'}`}>{error || hint}</p>}</div>;
+  return <div><label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label><div className="relative" dir={p.dir}><input id={id} {...p} aria-invalid={!!error} aria-describedby={error || hint ? id + 'h' : undefined} className={`${box} h-11 ${error ? 'border-danger' : ''} ${p.className ?? ''}`} />{children}</div>{(error || hint) && <p id={id + 'h'} className={`mt-1 text-[13px] leading-5 ${error ? 'text-danger' : 'text-muted'}`}>{error || hint}</p>}</div>;
 }
 export function Area({ label, hint, max, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string; max?: number }) {
   const id = useId();
@@ -63,8 +63,8 @@ export function Sheet({ open, onClose, title, children, wide, footer }: { open: 
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null; document.body.style.overflow = 'hidden';
     const k = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); close.current(); }
-      if (e.key === 'Tab' && ref.current) { const f = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,textarea,select')]; const a = f[0], z = f.at(-1); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z?.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a?.focus(); } }
+      if (e.key === 'Escape' && ref.current === [...document.querySelectorAll('[data-sheet] [role=dialog]')].at(-1)) { e.stopPropagation(); close.current(); }
+      if (e.key === 'Tab' && ref.current && ref.current === [...document.querySelectorAll('[data-sheet] [role=dialog]')].at(-1)) { const f = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,textarea,select')]; const a = f[0], z = f.at(-1); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z?.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a?.focus(); } }
     };
     addEventListener('keydown', k); setTimeout(() => { if (!ref.current?.contains(document.activeElement)) ref.current?.focus(); }, 60);
     return () => { removeEventListener('keydown', k); if (!document.querySelectorAll('[data-sheet]').length || document.querySelectorAll('[data-sheet]').length === 1) document.body.style.overflow = ''; prev?.focus?.(); };
@@ -102,7 +102,7 @@ export function Toasts() {
 /** Sticky page header with a back button that always leads somewhere. */
 export function Head({ title, sub, children, back = true, bare }: { title: ReactNode; sub?: ReactNode; children?: ReactNode; back?: boolean; bare?: boolean }) {
   const nav = useNavigate(); const { t } = useT();
-  return <header className={`sticky top-0 z-30 bg-bg/95 pt-safe backdrop-blur-sm ${bare ? '' : 'border-b border-line'}`}><div className="flex h-[52px] items-center gap-1 px-2">{back ? <IconBtn label={t('رجوع', 'Retour')} onClick={() => (history.state?.idx > 0 ? nav(-1) : nav('/'))}><ArrowRight size={21} className="ltr:rotate-180" /></IconBtn> : <span className="w-2" />}<div className="min-w-0 flex-1"><h1 className="truncate text-[17px] font-semibold leading-6">{title}</h1>{sub && <p className="truncate text-xs leading-4 text-muted">{sub}</p>}</div>{children}</div></header>;
+  return <header className={`sticky top-0 z-30 bg-bg pt-safe ${bare ? '' : 'border-b border-line'}`}><div className="flex h-[52px] items-center gap-1 px-2">{back ? <IconBtn label={t('رجوع', 'Retour')} onClick={() => (history.state?.idx > 0 ? nav(-1) : nav('/'))}><ArrowRight size={21} className="ltr:rotate-180" /></IconBtn> : <span className="w-2" />}<div className="min-w-0 flex-1"><h1 className="truncate text-[17px] font-semibold leading-6">{title}</h1>{sub && <p className="truncate text-xs leading-4 text-muted">{sub}</p>}</div>{children}</div></header>;
 }
 export function Empty({ art, title, text, children }: { art?: ReactNode; title: string; text?: string; children?: ReactNode }) {
   return <div className="flex flex-col items-center px-8 py-14 text-center">{art && <div className="mb-4">{art}</div>}<h2 className="font-semibold">{title}</h2>{text && <p className="mt-1 max-w-72 text-sm text-muted">{text}</p>}{children && <div className="mt-4 flex flex-wrap justify-center gap-2">{children}</div>}</div>;
