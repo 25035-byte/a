@@ -1,5 +1,5 @@
 export type Lang = 'ar' | 'fr';
-export interface Mini { id: string; username: string; name: string; avatar: string; frame: string; level: number; staff: boolean; premium: boolean }
+export interface Mini { id: string; username: string; name: string; avatar: string; frame: string; level: number; staff: boolean; premium: boolean; verified?: boolean }
 export interface Settings {
   dm?: 'everyone' | 'following' | 'none'; follow?: 'everyone' | 'none'; hide_online?: boolean; hide_read?: boolean;
   inbox?: boolean; inbox_filter?: boolean; suggest?: boolean; notif?: Record<string, boolean>; push?: Record<string, boolean>;
