@@ -1,5 +1,5 @@
 // Only immutable application assets and the static shell are cached. No API, messages or user media.
-const SHELL = 'mj-shell-v9';
+const SHELL = 'mj-shell-v10';
 const STATIC = ['/', '/icon.svg', '/icon-192.png', '/boot.js', '/manifest.webmanifest', '/offline.html', '/offline.css'];
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(SHELL);
