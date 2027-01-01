@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Tent } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { JoinBtn } from '@/features/People';
@@ -17,6 +17,7 @@ export default function Groups() {
   return (
     <>
       <Head back={false} bare title={t('المجموعات', 'Groupes')}><Button size="sm" v="soft" className="me-2" onClick={() => setForm(true)}><Plus size={16} />{t('إنشاء', 'Créer')}</Button></Head>
+      <Link to="/tents" className="mx-4 my-2 flex min-h-12 items-center gap-3 rounded-xl bg-soft px-4 font-semibold text-brand-ink"><Tent size={23}/>{t("الخيام والألعاب","Salons et jeux")}</Link>
       <Tabs fill value={mode} onChange={setMode} tabs={[['mine', t('مجموعاتي', 'Mes groupes')], ['discover', t('اكتشف', 'Découvrir')]]} />
       <label className="mx-4 mt-3 flex h-10 items-center gap-2.5 rounded-full bg-surface px-4"><Search size={17} className="text-muted" /><input type="search" value={text} onChange={(e) => setText(e.target.value)} aria-label={t('ابحث عن مجموعة', 'Rechercher un groupe')} placeholder={t('ابحث عن مجموعة', 'Rechercher un groupe')} className="min-w-0 flex-1 bg-transparent" /></label>
       {mode === 'discover' && <div className="no-bar flex gap-2 overflow-x-auto px-4 pt-3"><Chip on={!c} onClick={() => setSp({}, { replace: true })}>{t('الكل', 'Tous')}</Chip>{CATS.map((x) => <Chip key={x[0]} on={c === x[0]} onClick={() => setSp({ c: x[0] }, { replace: true })}>{lang === 'ar' ? x[1] : x[2]}</Chip>)}</div>}
