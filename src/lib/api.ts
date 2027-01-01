@@ -5,6 +5,8 @@ import type { Me } from './types';
 const BASE = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://fgvpmnlluqvxcwhcramp.supabase.co';
 const KEY = (import.meta.env.VITE_SUPABASE_KEY as string) || 'sb_publishable_B77lA3mB5RZmtIm_77fnuw_qjjkjHmq';
 export { BASE, KEY };
+const TENTS_BASE = (import.meta.env.VITE_TENTS_BRIDGE_URL as string) || 'https://brxhxiudrrjrkljvqyjf.supabase.co/functions/v1/tent-bridge';
+const TENTS_PUBLIC = (import.meta.env.VITE_TENTS_PUBLIC_KEY as string) || '';
 
 // The access token lives in memory only. The refresh token is an HttpOnly cookie that scripts cannot read.
 let token: string | null = null;
@@ -38,7 +40,8 @@ function refresh(): Promise<string | null> {
 export async function rpc<R = unknown>(fn: string, args: Record<string, unknown> = {}, retry = true): Promise<R> {
   const t = await getToken();
   try {
-    return (await call(`${BASE}/rest/v1/rpc/${fn}`, args, { apikey: KEY, ...(t ? { authorization: `Bearer ${t}` } : {}) })) as R;
+    const isTent = fn === 'tents_list' || fn.startsWith('tent_');
+    return (await call(isTent ? TENTS_BASE : `${BASE}/rest/v1/rpc/${fn}`, isTent ? {action:fn,args} : args, { ...(isTent?(TENTS_PUBLIC?{apikey:TENTS_PUBLIC}:{}):{apikey:KEY}), ...(t ? { authorization: `Bearer ${t}` } : {}) })) as R;
   } catch (e) {
     const m = (e as Error).message;
     if ((m === 'auth_required' || /jwt/i.test(m)) && t && retry) { expires = 0; if (await refresh()) return rpc(fn, args, false); }
