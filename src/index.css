@@ -188,3 +188,40 @@
 .voice-seat-person,.voice-seat-vacant{min-height:88px;gap:2px;padding-block:2px}
 .voice-seat-person small,.voice-seat-vacant small{line-height:1.35}
 .voice-seat-person .voice-seat-name{line-height:1.45}
+
+/* Native-feeling app surfaces: stable safe areas and compact, reachable controls. */
+.app-main-tabs{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.app-tabbar{padding-inline:max(6px,env(safe-area-inset-left));box-shadow:0 -1px 0 color-mix(in srgb,var(--line) 65%,transparent);user-select:none;-webkit-user-select:none}
+.app-tabbar-inner{height:68px}.app-tabbar a{min-height:48px;gap:3px}.app-tabbar a[aria-current=page]{color:var(--brand-ink)}.app-tabbar .app-compose-icon{border-radius:17px;width:48px;height:48px}
+.app-tab-icon{transition:background-color .16s,color .16s,transform .16s}.app-tabbar a:active .app-tab-icon{transform:scale(.92)}
+@media(min-width:768px){.app-main-tabs{padding-bottom:0}}
+@media(max-width:767px){.app-shell[data-keyboard=true] .app-tabbar{display:none}.app-shell[data-keyboard=true] .app-main-tabs{padding-bottom:0}}
+
+/* The majlis uses a single immersive stage; controls stay reachable while chat scrolls. */
+.tent-lobby{gap:12px;padding-top:10px}.tent-hero{min-height:146px;border-radius:18px;padding:17px 18px}
+.tent-hero h2{font-size:26px;margin-bottom:3px}.tent-hero p{max-width:235px;font-size:14px;line-height:1.5}.tent-create{margin-top:12px}
+.tent-hero-art{bottom:13px;inset-inline-end:15px;opacity:.78}.tent-list{display:grid;grid-template-columns:1fr;gap:10px}
+.tent-card{min-height:130px;border-radius:16px;padding:13px 15px}.tent-card h2{font-size:19px}.tent-card small{font-size:13px}
+.voice-room{min-height:calc(100dvh - 54px - env(safe-area-inset-top));gap:10px;padding:10px 12px 0}
+.voice-room .voice-stage{border-radius:19px;padding:12px 12px 9px;flex:none}
+.voice-stage:before{background:linear-gradient(180deg,rgba(8,29,23,.53),rgba(12,38,28,.26) 45%,rgba(9,29,22,.64))}
+.voice-stage .tent-stage-decoration{opacity:.22;background:repeating-linear-gradient(45deg,transparent 0 19px,#dfbe7c 19px 20px,transparent 20px 39px),repeating-linear-gradient(135deg,transparent 0 19px,#dfbe7c 19px 20px,transparent 20px 39px)}
+.voice-stage-header .tent-status{font-size:13px;background:#0e2920b8;border:1px solid #ffffff1e}
+.voice-stage-label{margin-top:9px}.voice-seats{gap:5px 3px;padding-block:5px 9px}
+.voice-seat-person,.voice-seat-vacant{min-height:86px}.voice-seat-person .tent-seat-avatar{box-shadow:0 0 0 2px #fff2}
+.voice-seat-vacant .tent-seat-empty{border:1.5px dashed #d2e3d08a;background:#122a2240}
+.voice-seat-person .voice-host-avatar{box-shadow:0 0 0 3px #e8bf7652}
+.voice-seat-person .voice-mic-open{box-shadow:0 0 0 3px #59e8a73d}.voice-stage-audience{padding-block:6px;gap:6px}.voice-audience-more{color:#e9d6b0;font-weight:700;white-space:nowrap}
+.voice-chat{flex:1;min-height:112px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 12px}
+.voice-chat h2{font-size:15px;color:var(--ink);line-height:1.4}.voice-chat h2 svg{color:var(--brand-ink)}.voice-chat-messages{flex:1;min-height:22px;scrollbar-width:thin;overscroll-behavior:contain}.voice-chat-messages p{font-size:14px;line-height:1.5}.voice-chat-form{margin-top:9px}
+.voice-chat-form input{min-height:46px;border:1px solid transparent}.voice-chat-form input:focus{border-color:var(--brand)}
+.voice-dock{position:sticky;bottom:0;z-index:25;margin-inline:-12px;margin-top:auto;gap:8px;border-radius:18px 18px 0 0;border-inline:0;border-bottom:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));box-shadow:0 -3px 12px #00000006}
+.voice-dock .voice-role-row{gap:8px}.voice-dock .voice-role-row b{font-size:15px}.voice-dock .voice-role-icon{width:40px;height:40px;border-radius:12px}.voice-dock .voice-role-row p{font-size:12px}.voice-dock .voice-request-pill{min-width:50px}
+.voice-network{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;line-height:1.35;min-height:31px}.voice-network>svg{flex:none}.voice-network>div{display:flex;flex:1;align-items:center;flex-wrap:wrap;column-gap:8px}.voice-network b{font-weight:600}.voice-network span{font-size:12px}.voice-network[data-quality=good]{color:var(--brand-ink)}.voice-network[data-quality=fair],.voice-network[data-quality=poor]{color:var(--saffron)}.voice-network[data-quality=offline]{color:var(--danger)}
+.voice-retry{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:10px;background:var(--surface);color:var(--ink)}
+.voice-sheet-count{display:flex;align-items:center;gap:7px;color:var(--muted);padding:4px 2px}
+.voice-return-listener{min-height:44px}
+@media(max-width:359px){.voice-room{padding-inline:8px}.voice-room .voice-stage{padding-inline:9px}.voice-dock{margin-inline:-8px;padding-inline:10px}.voice-seat-person .tent-seat-avatar,.voice-seat-vacant .tent-seat-empty{width:64px;height:64px}.voice-stage-audience{gap:5px}.voice-avatar-stack{padding-inline:1px}.voice-network>div{display:grid}}
+@media(max-height:690px){.voice-seat-person,.voice-seat-vacant{min-height:80px}.voice-seats{gap:3px}.voice-room .voice-stage{padding-top:9px}.voice-dock{gap:6px}}
+@media(min-width:768px){.voice-dock{position:static;margin-inline:0;border:1px solid var(--line);border-radius:15px}.voice-room{padding-bottom:16px}}
+@media(max-width:767px){.app-shell[data-keyboard=true] .voice-dock{position:static}}
