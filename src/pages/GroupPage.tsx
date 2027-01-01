@@ -29,8 +29,8 @@ export default function GroupPage() {
   return (
     <>
       <Head title={name}><IconBtn label={t('خيارات', 'Options')} onClick={() => setMenu(true)}><MoreHorizontal size={21} /></IconBtn></Head>
-      <Cover code={g.cover} className="block h-28 w-full md:h-36" />
-      <div className="px-4 pb-4"><div className="relative -mt-8 mb-2 w-fit rounded-[24px] bg-bg p-1"><GroupIcon g={g} size={68} /></div>
+      <Cover code={g.cover} className="native-group-cover block h-36 w-full md:h-44" />
+      <div className="profile-intro px-4 pb-4"><div className="relative -mt-8 mb-2 w-fit rounded-[24px] bg-bg p-1"><GroupIcon g={g} size={68} /></div>
         <h2 className="flex items-center gap-1.5 text-xl font-bold leading-7">{name}{g.official && <BadgeCheck size={19} className="text-brand-ink" aria-label={t('مجموعة رسمية', 'Groupe officiel')} />}{g.private && <Lock size={16} className="text-muted" />}</h2>
         <p className="text-sm text-muted">{count(g.members, 'عضو واحد', 'عضوان', 'أعضاء', 'عضوًا', 'membre', 'membres')}{t('، ', ', ')}{count(g.posts, 'منشور واحد', 'منشوران', 'منشورات', 'منشورًا', 'publication', 'publications')}</p>
         <p className="mt-2">{ar ? g.description : (g.description_fr ?? g.description)}</p>
