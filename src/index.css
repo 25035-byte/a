@@ -113,3 +113,34 @@
 .launch-screen { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:100dvh;color:var(--muted); }
 @media (max-height:680px) { .install-main { gap:10px; padding-block:12px; } .install-cast{height:137px;width:220px} .install-main h1{font-size:27px} .install-copy{font-size:15px} }
 @media (min-width:768px) { .install-dialog { inset:0;margin:auto;border-radius:24px; } }
+
+/* Explicit grid geometry: the board must render without relying on generated utility classes. */
+.game-screen{max-width:520px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;gap:12px}
+.game-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-toolbar h2{font-size:24px;line-height:1.2;font-weight:700}.game-toolbar p{font-size:13px;color:var(--muted)}
+.game-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.game-player{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px}
+.game-player small{color:var(--muted);font-size:12px}.game-player-current{border-color:var(--brand);background:var(--soft)}
+.game-player-avatar{display:grid;place-items:center;width:40px;height:40px;flex:none;border:2px solid;border-radius:50%;overflow:hidden}
+.ludo-board{position:relative;isolation:isolate;width:100%;aspect-ratio:1/1;min-height:0;box-sizing:border-box;border:5px solid #815a3a;border-radius:14px;overflow:hidden;background:#f6eedb;box-shadow:inset 0 0 0 1px #422b18}
+.ludo-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr))}
+.ludo-yard{display:grid;place-items:center;border:1px solid #503a25}.ludo-yard-in{display:grid;width:74%;height:74%;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:20%;padding:12%;border-radius:16%;background:#0002}.ludo-yard-in span{border-radius:50%;background:#0003}
+.ludo-cell{display:grid;place-items:center;color:#6b503b;background:#fffdf6;border:.5px solid #ad9679;font-size:clamp(7px,2.3vw,13px);line-height:1}
+.ludo-center{display:grid;place-items:center;color:white;background:conic-gradient(from 45deg,#D84B52 0 25%,#238B68 25% 50%,#D9A32C 50% 75%,#237AB9 75% 100%);z-index:0}
+.ludo-piece{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:6.2%;height:6.2%;border:2px solid white;border-radius:100%;font-size:clamp(9px,2.5vw,13px);font-weight:700;line-height:1;color:#fff;box-shadow:0 1px 3px #0008;z-index:1}
+.ludo-piece-active{z-index:2;outline:2px solid #182a23;outline-offset:1px;box-shadow:0 0 0 4px #fff9}
+.game-controls{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.game-die{display:grid;place-items:center;flex:none;width:46px;height:46px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:26px;font-weight:700;color:var(--ink)}.game-roll{padding-inline:12px}
+@media(max-width:359px){.game-screen{padding-inline:8px}.game-controls{gap:6px;padding:8px}.game-roll{padding-inline:8px;font-size:13px}.game-die{width:37px;height:37px}}
+/* Majhoul gathering space: deep green, desert textiles and restrained geometric details. */
+.tent-lobby,.tent-room{max-width:560px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:14px}
+.tent-hero{position:relative;overflow:hidden;isolation:isolate;min-height:174px;background:#174c3a;border-radius:20px;padding:20px;color:#fff}
+.tent-hero:after{content:'';position:absolute;inset:auto 0 0;height:10px;background:repeating-linear-gradient(135deg,#b58b55 0 5px,#164b39 5px 10px,#e1bb7b 10px 15px);z-index:-1}
+.tent-hero h2{font-size:34px;font-weight:700;line-height:1.2;margin-bottom:6px}.tent-hero p{max-width:210px;color:#dcece2;font-size:15px}
+.tent-hero-art{position:absolute;inset-inline-end:12px;bottom:22px;color:#d2ba82;opacity:.7;transform:rotate(-5deg)}
+.tent-create{display:inline-flex;align-items:center;gap:7px;min-height:44px;border-radius:12px;background:#e4c18d;color:#263c2e;padding:0 15px;font-weight:700;margin-top:16px}.tent-create:disabled{opacity:.55}
+.tent-search{display:flex;min-height:48px;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:13px;color:var(--muted);padding:0 13px}.tent-search input{flex:1;min-width:0;background:transparent;color:var(--ink)}
+.tent-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--surface);padding:4px;border-radius:12px}.tent-tabs button{border-radius:9px;min-height:44px;font-weight:600;color:var(--muted)}.tent-tabs button[aria-selected=true]{background:var(--brand);color:var(--on-brand)}
+.tent-card{display:block;position:relative;isolation:isolate;min-height:148px;overflow:hidden;border-radius:16px;padding:16px;color:white}.tent-card-cover{position:absolute;inset:0;width:100%;height:100%;z-index:-2;opacity:.42}.tent-card:after{position:absolute;inset:0;content:'';background:#10211783;z-index:-1}.tent-status{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;background:#0004;padding:3px 8px;border-radius:7px}.tent-status>span{width:8px;height:8px;background:#f2ae70;border-radius:50%}
+.tent-game-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;color:var(--ink)}.tent-game-card h2{font-size:19px;font-weight:700}.tent-game-card p{font-size:13px;color:var(--muted)}.tent-game-icon{display:grid;place-items:center;width:66px;height:66px;flex:none;background:#e5c68c;border-radius:12px;color:#59421f}
+.tent-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:16px;color:white}.tent-stage-decoration{position:absolute;inset:0;z-index:-1;opacity:.25;background:repeating-linear-gradient(45deg,transparent 0 12px,#efcd91 12px 13px,transparent 13px 25px),repeating-linear-gradient(135deg,transparent 0 12px,#efcd91 12px 13px,transparent 13px 25px)}
+.tent-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;padding:10px 0}.tent-seat{display:flex;flex-direction:column;align-items:center;min-width:0;gap:4px;font-size:14px;text-align:center}.tent-seat small{opacity:.85;font-size:12px}.tent-seat-avatar{position:relative;border:3px solid #e5c68c;border-radius:50%;width:74px;height:74px}.tent-mic{position:absolute;bottom:-3px;right:-3px;background:#182c21;color:white;border:2px solid #e5c68c;border-radius:50%;padding:4px;display:grid;place-items:center}.tent-seat-empty{display:grid;place-items:center;border:2px dashed #fff8;border-radius:50%;width:74px;height:74px;color:#fffc}
