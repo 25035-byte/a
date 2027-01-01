@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpFromLine, Check, ChevronDown, Download, ExternalLink, Globe, MoreVertical, Plus, Smartphone, X } from 'lucide-react';
+import { ArrowUpFromLine, Check, ChevronDown, Download, ExternalLink, Globe, MoreVertical, PlayCircle, Plus, Smartphone, X } from 'lucide-react';
 import { Character, Mark } from '@/ui/Art';
 import { applyPrefs } from '@/lib/store';
 import { useT } from '@/lib/i18n';
@@ -33,6 +33,7 @@ export function restoreSharedRoute() {
 export default function Install() {
   const { t, lang } = useT();
   const [platform, setPlatform] = useState<Platform | null>(null);
+  const [showVideo, setShowVideo] = useState(false);
   const [pending, setPending] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -67,7 +68,7 @@ export default function Install() {
     } catch { setPlatform('android'); }
     finally { setPending(false); }
   }
-  const close = () => setPlatform(null);
+  const close = () => { setShowVideo(false); setPlatform(null); };
   return <main className="install-page">
     <header className="install-header"><span className="flex items-center gap-2"><Mark size={34}/><span className="font-bold text-xl">{t('مجهول','Majhoul')}</span></span><button className="install-language" onClick={() => applyPrefs({lang:lang==='ar'?'fr':'ar'})}><Globe size={18}/>{t('Français','العربية')}</button></header>
     <section className="install-main">
@@ -76,7 +77,7 @@ export default function Install() {
       <p className="install-copy">{t('ثبّت مجهول وابدأ التواصل مع مجتمعك الموريتاني.','Installez Majhoul et retrouvez votre communauté mauritanienne.')}</p>
       <div className="install-actions">
         <button type="button" disabled={pending} className="install-primary" onClick={() => void installAndroid()}><Download size={21}/>{t('تثبيت على Android','Installer sur Android')}</button>
-        <button type="button" className="install-secondary" onClick={() => setPlatform('ios')}><Smartphone size={21}/>{t('تثبيت على iOS','Installer sur iOS')}</button>
+        <button type="button" className="install-secondary" onClick={() => { setShowVideo(false); setPlatform('ios'); }}><Smartphone size={21}/>{t('تثبيت على iOS','Installer sur iOS')}</button>
       </div>
       {installed && <p role="status" className="install-notice"><Check size={18}/>{t('تم التثبيت. افتح مجهول من أيقونته على الشاشة الرئيسية.','Installation terminée. Ouvrez Majhoul depuis son icône.')}</p>}
       {!navigator.onLine && <p role="status" className="install-notice">{t('الاتصال غير متاح حاليًا.','Vous êtes hors connexion.')}</p>}
@@ -87,6 +88,17 @@ export default function Install() {
         <div className="install-handle" aria-hidden="true"/>
         <div className="flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{platform==='ios'?t('التثبيت على iPhone','Installer sur iPhone'):t('التثبيت على Android','Installer sur Android')}</h2><button type="button" aria-label={t('إغلاق','Fermer')} className="install-close" onClick={close}><X size={21}/></button></div>
         {dismissed && <p className="text-muted text-sm">{t('ألغيت طلب التثبيت. يمكنك المحاولة من قائمة المتصفح.','Installation annulée. Réessayez depuis le menu du navigateur.')}</p>}
+        {platform === 'ios' && <section className="install-tutorial">
+          <button type="button" className="install-tutorial-toggle" aria-expanded={showVideo} aria-controls="ios-install-video" onClick={() => setShowVideo(v => !v)}>
+            <PlayCircle size={24}/><span>{showVideo ? t('إخفاء الفيديو','Masquer la vidéo') : t('شاهد طريقة التثبيت • 15 ثانية','Voir le tutoriel en arabe • 15 s')}</span><ChevronDown size={18} className={showVideo ? 'rotate-180' : ''}/>
+          </button>
+          <div id="ios-install-video">{showVideo && <div className="install-tutorial-media">
+            <video controls playsInline preload="none" poster="/install-iphone-poster.jpg" aria-label={t('فيديو تثبيت مجهول على الآيفون','Vidéo : installer Majhoul sur iPhone')}>
+              <source src="/install-iphone.mp4" type="video/mp4"/>
+              {t('لا يدعم متصفحك تشغيل الفيديو. يمكنك اتباع الخطوات أدناه.','Votre navigateur ne peut pas lire la vidéo. Suivez les étapes ci-dessous.')}
+            </video>
+          </div>}</div>
+        </section>}
         <ol className="install-steps">
           {(inApp || (platform==='ios' && ios && !safari)) && <li><ExternalLink/><span>{platform==='ios'?t('افتح الرابط في Safari.','Ouvrez le lien dans Safari.'):t('افتح الرابط في Chrome أو Samsung Internet.','Ouvrez le lien dans Chrome ou Samsung Internet.')}</span></li>}
           {platform==='ios' ? <><li><ArrowUpFromLine/><span>{t('اضغط على زر المشاركة في Safari.','Touchez le bouton Partager dans Safari.')}</span></li><li><Plus/><span>{t('اختر إضافة إلى الشاشة الرئيسية.','Choisissez Sur l’écran d’accueil.')}</span></li><li><Check/><span>{t('فعّل «فتح كتطبيق ويب» إن ظهر، ثم اضغط إضافة.','Activez « Ouvrir comme app web » si proposé, puis ajoutez.')}</span></li></> : <><li><MoreVertical/><span>{t('افتح قائمة المتصفح (النقاط الثلاث).','Ouvrez le menu du navigateur (trois points).')}</span></li><li><Download/><span>{t('اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.','Choisissez Installer ou Ajouter à l’écran d’accueil.')}</span></li></>}

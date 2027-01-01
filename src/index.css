@@ -101,6 +101,12 @@
 .install-sheet { padding:12px 22px max(22px,env(safe-area-inset-bottom)); }
 .install-handle { width:38px; height:4px; background:var(--muted); opacity:.6; border-radius:8px; margin:0 auto 12px; }
 .install-close { display:grid; place-items:center; width:44px;height:44px; border-radius:50%; background:var(--surface); }
+.install-tutorial { margin-top:12px; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--side); }
+.install-tutorial-toggle { display:flex; align-items:center; gap:10px; padding:12px; min-height:52px; width:100%; text-align:start; font-size:14px; font-weight:600; }
+.install-tutorial-toggle > svg { flex:none; color:var(--brand-ink); }
+.install-tutorial-toggle > span { flex:1; }
+.install-tutorial-media { display:flex; justify-content:center; padding:0 8px 12px; }
+.install-tutorial-media video { display:block; width:min(100%,240px); max-height:50dvh; aspect-ratio:9 / 16; object-fit:contain; border-radius:12px; background:#0a1416; }
 .install-steps { display:grid; gap:16px; margin:18px 0; padding:0; list-style:none; }
 .install-steps li { display:flex; gap:13px; align-items:center; text-align:start; font-size:15px; }
 .install-steps svg { width:42px;height:42px; flex:none; background:var(--soft); color:var(--brand-ink); padding:10px; border-radius:12px; }
