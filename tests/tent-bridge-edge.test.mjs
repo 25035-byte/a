@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+let handler; globalThis.Deno={env:{get:k=>k==='SUPABASE_URL'?'https://test.invalid':'test-service'},serve:f=>handler=f};
+await import('../supabase/functions/tent-bridge/index.ts');
+const origin='https://a-phi-cyan.vercel.app'; const id='00000000-0000-4000-8000-000000000001';let profile={id,minor:false,name:'Test',username:'test',phone:'private',role:'user',settings:{secret:true}};let dispatch=0, reject=false, reported;
+globalThis.fetch=async(input,opts)=>{const url=String(input); if(url.endsWith('/me_get'))return Response.json(reject?{message:'Invalid JWT'}:profile,{status:reject?401:200});if(url.endsWith('/list_blocks'))return Response.json([]);if(url.endsWith('/tents_bridge_dispatch')){dispatch++;reported=JSON.parse(opts.body);assert.equal(opts.headers.authorization,'Bearer test-service');return Response.json([])}throw Error('unexpected endpoint')};
+const send=(token='a.b.c',body={action:'tents_list',args:{}},site=origin)=>handler(new Request('https://test.invalid',{method:'POST',headers:{origin:site,...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)}));
+assert.equal((await send(null)).status,401); assert.equal((await send('a.b.c',undefined,'https://other.invalid')).status,403);
+reject=true;assert.equal((await send()).status,401);reject=false;
+profile.minor=true;assert.equal((await send()).status,403);profile.minor=false;
+assert.equal((await send('a.b.c',{action:'admin',args:{}})).status,400);
+assert.equal(dispatch,0);
+assert.equal((await send('a.b.c',{action:'tents_list',args:{},user:{id:'forged'}})).status,200);
+assert.equal(reported.p_user.id,id);assert.equal(reported.p_user.phone,undefined);assert.equal(reported.p_user.settings,undefined);assert.equal(dispatch,1);
+console.log('PASS edge verifies original user, denies invalid JWT/minors/origins/unknown actions, copies allowlisted profile only');
