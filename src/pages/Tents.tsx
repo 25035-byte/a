@@ -92,9 +92,9 @@ export function TentRoom(){
     {Array.from({length:isVoice?9:4},(_,i)=>i).map(i=>{const m=room.members.find(x=>x.slot===i);return <div className="tent-seat" data-seat={i} key={i}>
       {m?<button className="voice-seat-person" onClick={()=>setPanel(m.id)} aria-label={t(`مشارك: ${m.name}`,`Participant : ${m.name}`)}>
         <div className={'tent-seat-avatar '+(m.id===room.owner?'voice-host-avatar':'')+(!m.muted&&m.voice_id?' voice-mic-open':'')}>
-         <Avatar u={m} size={isVoice?60:68}/>
+         <Avatar u={m} size={isVoice?60:46}/>
          {m.id===room.owner&&<span className="voice-crown"><Crown size={12}/></span>}
-         <span className={'tent-mic '+(!m.muted&&m.voice_id?'voice-on':'')} title={m.muted?t('الميكروفون مغلق','Micro coupé'):t('الميكروفون مفتوح','Micro actif')}>{m.muted?<MicOff size={13}/>:<Mic size={13}/>}</span>
+         {isVoice&&<span className={'tent-mic '+(!m.muted&&m.voice_id?'voice-on':'')} title={m.muted?t('الميكروفون مغلق','Micro coupé'):t('الميكروفون مفتوح','Micro actif')}>{m.muted?<MicOff size={13}/>:<Mic size={13}/>}</span>}
         </div>
         <b className="voice-seat-name">{m.name}</b>
         <small>{m.id===room.owner?t('المضيف','Hôte'):m.id===me.id?t('أنت','Vous'):m.online?(isVoice?t('متحدث','Orateur'):t('لاعب','Joueur')):t('غير متصل','Absent')}</small>
