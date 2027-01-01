@@ -1,4 +1,4 @@
-import { Gamepad2, Bell, Compass, House, Inbox, MessageCircle, Plus, Search, Settings, ShieldCheck, Users } from 'lucide-react';
+import { Gamepad2, Tent, Bell, Compass, House, Inbox, MessageCircle, Plus, Search, Settings, ShieldCheck, Users } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { rpc } from '@/lib/api';
@@ -30,7 +30,7 @@ function Live() {
 const useNavItems = () => {
   const { t } = useT(); const b = useBadges(); const me = useStore((s) => s.me);
   return { b, me, main: [['/', t('الرئيسية', 'Accueil'), House, 0], ['/explore', t('اكتشف', 'Explorer'), Compass, 0], ['/groups', t('المجموعات', 'Groupes'), Users, 0], ['/messages', t('الرسائل', 'Messages'), MessageCircle, (b?.messages ?? 0) + (b?.requests ?? 0)]] as const,
-    more: [['/games', t('الألعاب', 'Jeux'), Gamepad2, 0], ['/notifications', t('الإشعارات', 'Notifications'), Bell, b?.notifications ?? 0], ['/inbox', t('صندوق الصراحة', 'Boîte à questions'), Inbox, b?.asks ?? 0], ['/settings', t('الإعدادات', 'Paramètres'), Settings, 0], ...(me && me.role !== 'user' ? [['/admin', t('الإدارة', 'Administration'), ShieldCheck, b?.reports ?? 0] as const] : [])] as const };
+    more: [['/tents', t('الخيام', 'Salons'), Tent, 0], ['/games', t('الألعاب', 'Jeux'), Gamepad2, 0], ['/notifications', t('الإشعارات', 'Notifications'), Bell, b?.notifications ?? 0], ['/inbox', t('صندوق الصراحة', 'Boîte à questions'), Inbox, b?.asks ?? 0], ['/settings', t('الإعدادات', 'Paramètres'), Settings, 0], ...(me && me.role !== 'user' ? [['/admin', t('الإدارة', 'Administration'), ShieldCheck, b?.reports ?? 0] as const] : [])] as const };
 };
 export function Shell() {
   const { t } = useT(); const { main, more, me } = useNavItems(); const loc = useLocation(); const online = useStore((s) => s.online);
@@ -79,6 +79,6 @@ function Aside() {
 }
 export function TopBar({ children }: { children?: ReactNode }) {
   const { t } = useT(); const b = useBadges(); const me = useStore((s) => s.me);
-  return <header className="sticky top-0 z-30 bg-bg pt-safe"><div className="flex h-[52px] items-center gap-0.5 ps-4 pe-2 md:hidden"><Wordmark /><span className="flex-1" /><Link to="/games" aria-label={t('الألعاب', 'Jeux')} className="tap flex size-11 items-center justify-center rounded-full"><Gamepad2 size={22}/></Link><Link to="/explore?focus=1" aria-label={t('بحث', 'Rechercher')} className="tap flex size-11 items-center justify-center rounded-full"><Search size={22} /></Link><Link to="/notifications" aria-label={t('الإشعارات', 'Notifications')} className="tap relative flex size-11 items-center justify-center rounded-full"><Bell size={22} /><Dot n={b?.notifications} className="absolute end-0.5 top-0.5" /></Link>{me && <Link to={`/u/${me.username}`} aria-label={t('ملفي', 'Mon profil')} className="ms-1 me-1 grid size-11 place-items-center rounded-full"><Avatar u={me} size={32} /></Link>}</div>{children}</header>;
+  return <header className="sticky top-0 z-30 bg-bg pt-safe"><div className="flex h-[52px] items-center gap-0.5 ps-4 pe-2 md:hidden"><Wordmark /><span className="flex-1" /><Link to="/tents" aria-label={t('الخيام والألعاب', 'Salons et jeux')} className="tap flex size-11 items-center justify-center rounded-full"><Tent size={23}/></Link><Link to="/explore?focus=1" aria-label={t('بحث', 'Rechercher')} className="tap flex size-11 items-center justify-center rounded-full"><Search size={22} /></Link><Link to="/notifications" aria-label={t('الإشعارات', 'Notifications')} className="tap relative flex size-11 items-center justify-center rounded-full"><Bell size={22} /><Dot n={b?.notifications} className="absolute end-0.5 top-0.5" /></Link>{me && <Link to={`/u/${me.username}`} aria-label={t('ملفي', 'Mon profil')} className="ms-1 me-1 grid size-11 place-items-center rounded-full"><Avatar u={me} size={32} /></Link>}</div>{children}</header>;
 }
 export { Tabs };
