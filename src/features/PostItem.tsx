@@ -76,7 +76,7 @@ export const PostItem = memo(function PostItem({ post, detail, showGroup = true 
   const who = post.author ? `/u/${post.author.username}` : null;
   const av = <Avatar u={post.author} size={detail ? 44 : 40} />;
   return (
-    <article onClick={open} className={`card border-b border-line px-4 pb-1.5 pt-3.5 ${detail ? '' : 'cursor-pointer'} ${post.anon ? 'veil' : ''}`}>
+    <article onClick={open} className={`native-post card border-b border-line px-4 pb-2 pt-3.5 ${detail ? '' : 'cursor-pointer'} ${post.anon ? 'veil' : ''}`}>
       {post.reposted_by && <p className="mb-1.5 flex items-center gap-2 ps-6 text-[13px] text-muted"><Repeat2 size={15} /><span className="truncate">{t(`${post.reposted_by.name} أعاد النشر`, `${post.reposted_by.name} a republié`)}</span></p>}
       {post.pinned && <p className="mb-1.5 flex items-center gap-2 ps-6 text-[13px] text-muted"><Pin size={14} />{t('مثبّت', 'Épinglé')}</p>}
       <div className="flex gap-3">
@@ -103,7 +103,7 @@ export const PostItem = memo(function PostItem({ post, detail, showGroup = true 
           <Images images={post.images} />
           {post.poll && <PollView post={post} />}
           {detail && <p className="mt-3 text-[13px] text-muted">{full(post.created_at)}{post.edited_at && t('، عُدّل', ', modifié')}</p>}
-          <div className="mt-1 flex max-w-md items-center justify-between text-muted">
+          <div className="native-post-actions mt-2 flex items-center justify-between text-muted">
             <button type="button" aria-pressed={post.liked} aria-label={t('إعجاب', 'J’aime')} onClick={need(() => toggle(post, 'liked'))} className={`${act} ${post.liked ? 'text-henna' : ''}`}><motion.span key={String(post.liked)} initial={post.liked ? { scale: 0.7 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 16 }}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /></motion.span>{post.likes > 0 && num(post.likes)}</button>
             <button type="button" aria-label={t('التعليقات', 'Commentaires')} onClick={(e) => { e.stopPropagation(); if (detail) document.getElementById('comment-box')?.focus(); else nav(`/post/${post.id}`); }} className={act}><MessageCircle size={19} className="flip" />{post.comments > 0 && num(post.comments)}</button>
             <button type="button" disabled={!!post.expires_at || !!post.group?.private} aria-pressed={post.reposted} aria-label={t('إعادة النشر', 'Republier')} onClick={need(() => toggle(post, 'reposted'))} className={`${act} disabled:opacity-35 ${post.reposted ? 'text-acacia' : ''}`}><Repeat2 size={20} />{post.reposts > 0 && num(post.reposts)}</button>

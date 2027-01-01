@@ -27,7 +27,7 @@ export function StoryTray() {
   const cell = 'tap flex w-[72px] shrink-0 flex-col items-center gap-1.5'; const label = 'w-full truncate text-center text-xs leading-4';
   const ring = (seen: boolean) => `flex rounded-full border-2 p-[3px] ${seen ? 'border-line' : 'border-brand-ink'}`;
   return (
-    <section aria-label={t('القصص', 'Stories')} className="border-b border-line">
+    <section aria-label={t('القصص', 'Stories')} className="native-stories border-b border-line">
       <div className="no-bar flex gap-2.5 overflow-x-auto px-4 py-3">
         <div className={`${cell} relative`}>
           <button type="button" onClick={() => (mine ? open(mine) : setMake(true))} aria-label={mine ? t('عرض قصتك', 'Voir votre story') : t('إضافة قصة', 'Ajouter une story')} className={ring(!mine)}  style={mine ? undefined : { borderStyle: 'dashed' }}><Avatar u={me && { avatar: me.avatar }} size={54} /></button>

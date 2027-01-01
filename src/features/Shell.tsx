@@ -34,7 +34,7 @@ const useNavItems = () => {
 };
 export function Shell() {
   const { t } = useT(); const { main, more, me } = useNavItems(); const loc = useLocation(); const online = useStore((s) => s.online);
-  const chat = /^\/messages\/.+/.test(loc.pathname); const wide = loc.pathname.startsWith('/messages') || loc.pathname.startsWith('/admin'); const tentRoom = /^\/tents\/.+/.test(loc.pathname); const bottom = !chat && !tentRoom && !/^\/(post|settings|admin)\b/.test(loc.pathname);
+  const chat = /^\/messages\/.+/.test(loc.pathname); const wide = loc.pathname.startsWith('/messages') || loc.pathname.startsWith('/admin'); const tentRoom = /^\/tents\/.+/.test(loc.pathname); const bottom = !chat && !tentRoom && loc.pathname !== '/games' && !/^\/(post|settings|admin)\b/.test(loc.pathname);
   const [keyboard,setKeyboard]=useState(false);
   useEffect(()=>{const vv=window.visualViewport;if(!vv)return;let full=vv.height;const update=()=>{const target=document.activeElement;const editing=target instanceof HTMLElement&&(/^(INPUT|TEXTAREA)$/.test(target.tagName)||target.isContentEditable);if(!editing)full=vv.height;else full=Math.max(full,vv.height);setKeyboard(editing&&full-vv.height>130)};vv.addEventListener('resize',update);document.addEventListener('focusin',update);document.addEventListener('focusout',update);window.addEventListener('orientationchange',update);return()=>{vv.removeEventListener('resize',update);document.removeEventListener('focusin',update);document.removeEventListener('focusout',update);window.removeEventListener('orientationchange',update)}},[]);
   const row = ({ isActive }: { isActive: boolean }) => `tap relative flex h-12 items-center gap-4 rounded-lg px-3 text-base xl:pe-6 ${isActive ? 'bg-brand font-semibold text-on-brand' : 'text-muted hover:bg-surface hover:text-ink'}`;
@@ -49,7 +49,7 @@ export function Shell() {
         <span className="flex-1" />
         {me && <Link to={`/u/${me.username}`} className="tap flex items-center gap-3 rounded-lg p-1.5 hover:bg-surface"><Avatar u={me} size={42} /><span className="hidden min-w-0 xl:block"><span className="block truncate font-semibold leading-5">{me.name}</span><bdi className="block truncate text-[13px] text-muted">@{me.username}</bdi></span></Link>}
       </nav>
-      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'app-main-tabs'  : tentRoom ? 'pb-safe' : ''}`}>
+      <main id="main" data-page={loc.pathname.split('/')[1] || 'home'} className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'app-main-tabs'  : tentRoom ? 'pb-safe' : ''}`}>
         {!online && <p role="status" className="border-b border-line bg-card px-4 py-1.5 text-center text-[13px] text-ink">{t('لا يوجد اتصال. ترى آخر ما تم تحميله.', 'Hors connexion. Contenu déjà chargé.')}</p>}
         <Outlet />
       </main>
@@ -81,6 +81,6 @@ function Aside() {
 }
 export function TopBar({ children }: { children?: ReactNode }) {
   const { t } = useT(); const b = useBadges(); const me = useStore((s) => s.me);
-  return <header className="sticky top-0 z-30 bg-bg pt-safe"><div className="flex h-[52px] items-center gap-0.5 ps-4 pe-2 md:hidden"><Wordmark /><span className="flex-1" /><Link to="/tents" aria-label={t('الخيام والألعاب', 'Salons et jeux')} className="tap flex size-11 items-center justify-center rounded-full"><Tent size={23}/></Link><Link to="/explore?focus=1" aria-label={t('بحث', 'Rechercher')} className="tap flex size-11 items-center justify-center rounded-full"><Search size={22} /></Link><Link to="/notifications" aria-label={t('الإشعارات', 'Notifications')} className="tap relative flex size-11 items-center justify-center rounded-full"><Bell size={22} /><Dot n={b?.notifications} className="absolute end-0.5 top-0.5" /></Link>{me && <Link to={`/u/${me.username}`} aria-label={t('ملفي', 'Mon profil')} className="ms-1 me-1 grid size-11 place-items-center rounded-full"><Avatar u={me} size={32} /></Link>}</div>{children}</header>;
+  return <header className="native-head home-head sticky top-0 z-30 bg-bg pt-safe"><div className="flex h-[56px] items-center gap-0.5 ps-3 pe-1 md:hidden"><Wordmark /><span className="flex-1" /><Link to="/tents" aria-label={t('الخيام والألعاب', 'Salons et jeux')} className="tap flex size-11 items-center justify-center rounded-full"><Tent size={23}/></Link><Link to="/explore?focus=1" aria-label={t('بحث', 'Rechercher')} className="tap flex size-11 items-center justify-center rounded-full"><Search size={22} /></Link><Link to="/notifications" aria-label={t('الإشعارات', 'Notifications')} className="tap relative flex size-11 items-center justify-center rounded-full"><Bell size={22} /><Dot n={b?.notifications} className="absolute end-0.5 top-0.5" /></Link>{me && <Link to={`/u/${me.username}`} aria-label={t('ملفي', 'Mon profil')} className="ms-1 me-1 grid size-11 place-items-center rounded-full"><Avatar u={me} size={32} /></Link>}</div>{children}</header>;
 }
 export { Tabs };
