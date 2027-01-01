@@ -144,3 +144,47 @@
 .tent-game-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;color:var(--ink)}.tent-game-card h2{font-size:19px;font-weight:700}.tent-game-card p{font-size:13px;color:var(--muted)}.tent-game-icon{display:grid;place-items:center;width:66px;height:66px;flex:none;background:#e5c68c;border-radius:12px;color:#59421f}
 .tent-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:16px;color:white}.tent-stage-decoration{position:absolute;inset:0;z-index:-1;opacity:.25;background:repeating-linear-gradient(45deg,transparent 0 12px,#efcd91 12px 13px,transparent 13px 25px),repeating-linear-gradient(135deg,transparent 0 12px,#efcd91 12px 13px,transparent 13px 25px)}
 .tent-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;padding:10px 0}.tent-seat{display:flex;flex-direction:column;align-items:center;min-width:0;gap:4px;font-size:14px;text-align:center}.tent-seat small{opacity:.85;font-size:12px}.tent-seat-avatar{position:relative;border:3px solid #e5c68c;border-radius:50%;width:74px;height:74px}.tent-mic{position:absolute;bottom:-3px;right:-3px;background:#182c21;color:white;border:2px solid #e5c68c;border-radius:50%;padding:4px;display:grid;place-items:center}.tent-seat-empty{display:grid;place-items:center;border:2px dashed #fff8;border-radius:50%;width:74px;height:74px;color:#fffc}
+
+/* Voice stage: nine fixed seats with an independent audience. */
+.voice-stage{padding:14px 12px 12px;background:#204e3e;border-radius:19px}
+.voice-stage-cover{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.21}
+.voice-stage:before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(13,31,24,.45)}
+.voice-stage .tent-stage-decoration{opacity:.11}
+.voice-stage-header,.voice-stage-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.voice-stage-header .tent-status{background:#101f1a99;color:#fff}
+.voice-room-count{display:flex;align-items:center;gap:5px;color:#fff;font-size:13px;font-weight:600;direction:ltr}
+.voice-stage-label{margin:13px 3px 2px;font-size:13px;font-weight:600;color:#f0ddbe}
+.voice-seats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;padding:10px 0 14px}
+.voice-seat-person,.voice-seat-vacant{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;min-height:94px;padding:3px 0;text-align:center;border-radius:12px}
+.voice-seat-person:focus-visible,.voice-stage-audience:focus-visible{outline:2px solid #f3d79a;outline-offset:2px}
+.voice-seat-person .tent-seat-avatar,.voice-seat-vacant .tent-seat-empty{width:66px;height:66px}
+.voice-seat-person .tent-seat-avatar{border-color:#c5d6cd;background:#284b3d}
+.voice-seat-person .voice-host-avatar{border-color:#f0c77c}
+.voice-seat-person .voice-mic-open{border-color:#58e9a5}
+.voice-crown{position:absolute;top:-7px;inset-inline-start:-5px;display:grid;place-items:center;background:#ecc97e;color:#3a2c12;border:2px solid #21382c;width:23px;height:23px;border-radius:50%}
+.voice-seat-person .tent-mic{inset-inline-end:-3px;right:auto;bottom:-3px;border-color:#b7c3b9;padding:4px}
+.voice-seat-person .voice-on{background:#007a55;border-color:#79f5b8}
+.voice-seat-name{width:100%;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voice-seat-person small,.voice-seat-vacant small{font-size:12px;color:#f2ede5;opacity:1}
+.voice-seat-vacant .tent-seat-empty{background:#122a2259;border-color:#e2ecdf69;color:#d4e3d8}
+.voice-stage-audience{display:flex;width:100%;align-items:center;gap:8px;background:#10261ecf;border:1px solid #c9d9ca33;border-radius:12px;padding:8px 11px;min-height:48px;font-size:14px;text-align:start}
+.voice-stage-audience>span{flex:1;white-space:nowrap}.voice-stage-audience b{color:#f1d497;margin-inline-start:4px}
+.voice-avatar-stack{display:flex;align-items:center;flex-direction:row-reverse;padding-inline:4px}.voice-avatar-stack>span{margin-inline-start:-7px;display:block;border:2px solid #1b3529;border-radius:50%}
+.voice-controls{display:flex;flex-direction:column;gap:11px;border-radius:15px;border:1px solid var(--line);background:var(--card);padding:12px}
+.voice-role-row{display:flex;align-items:center;gap:10px}.voice-role-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;color:var(--brand-ink);background:var(--soft);flex:none}
+.voice-role-row b{display:block;font-size:16px}.voice-role-row p{font-size:13px;color:var(--muted);line-height:1.4}
+.voice-request-pill{min-width:52px;height:44px;display:flex;gap:6px;align-items:center;justify-content:center;border-radius:10px;background:var(--saffron-soft);color:var(--saffron)}
+.voice-controls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.voice-controls-grid .btn{padding-inline:7px;white-space:normal;line-height:1.2;font-size:14px}
+.voice-return-listener{min-height:44px;color:var(--brand-ink);font-size:14px;font-weight:600}
+.voice-notice{font-size:13px;color:var(--brand-ink);background:var(--soft);border-radius:9px;padding:8px}
+.voice-connection{font-size:13px;color:var(--muted);line-height:1.4}.voice-connection span{display:block}
+.voice-sheet{display:flex;flex-direction:column;gap:10px;padding:10px 14px 18px}
+.voice-sheet-member{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;min-height:60px}
+.voice-sheet-member small{color:var(--muted);font-size:13px}
+.voice-sheet-member button:not(.btn){min-height:44px}.voice-sheet-member .btn{padding-inline:12px}
+@media(max-width:359px){.voice-stage{padding-inline:8px}.voice-seats{gap:10px 2px}.voice-seat-name{font-size:13px}.voice-stage-audience{padding-inline:9px;gap:6px}.voice-avatar-stack>span:nth-child(n+4){display:none}}
+/* Keep the stage compact while retaining comfortable avatar targets. */
+.voice-seats{gap:7px 4px;padding-block:7px 11px}
+.voice-seat-person,.voice-seat-vacant{min-height:88px;gap:2px;padding-block:2px}
+.voice-seat-person small,.voice-seat-vacant small{line-height:1.35}
+.voice-seat-person .voice-seat-name{line-height:1.45}
