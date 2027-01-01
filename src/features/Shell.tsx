@@ -1,5 +1,5 @@
 import { Gamepad2, Tent, Bell, Compass, House, Inbox, MessageCircle, Plus, Search, Settings, ShieldCheck, Users } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { rpc } from '@/lib/api';
 import { qc, useBadges } from '@/lib/hooks';
@@ -35,9 +35,11 @@ const useNavItems = () => {
 export function Shell() {
   const { t } = useT(); const { main, more, me } = useNavItems(); const loc = useLocation(); const online = useStore((s) => s.online);
   const chat = /^\/messages\/.+/.test(loc.pathname); const wide = loc.pathname.startsWith('/messages') || loc.pathname.startsWith('/admin'); const tentRoom = /^\/tents\/.+/.test(loc.pathname); const bottom = !chat && !tentRoom && !/^\/(post|settings|admin)\b/.test(loc.pathname);
+  const [keyboard,setKeyboard]=useState(false);
+  useEffect(()=>{const vv=window.visualViewport;if(!vv)return;let full=vv.height;const update=()=>{const target=document.activeElement;const editing=target instanceof HTMLElement&&(/^(INPUT|TEXTAREA)$/.test(target.tagName)||target.isContentEditable);if(!editing)full=vv.height;else full=Math.max(full,vv.height);setKeyboard(editing&&full-vv.height>130)};vv.addEventListener('resize',update);document.addEventListener('focusin',update);document.addEventListener('focusout',update);window.addEventListener('orientationchange',update);return()=>{vv.removeEventListener('resize',update);document.removeEventListener('focusin',update);document.removeEventListener('focusout',update);window.removeEventListener('orientationchange',update)}},[]);
   const row = ({ isActive }: { isActive: boolean }) => `tap relative flex h-12 items-center gap-4 rounded-lg px-3 text-base xl:pe-6 ${isActive ? 'bg-brand font-semibold text-on-brand' : 'text-muted hover:bg-surface hover:text-ink'}`;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[1240px] justify-center">
+    <div className="app-shell mx-auto flex min-h-dvh max-w-[1240px] justify-center" data-keyboard={keyboard}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-bg focus:p-3">{t('تخطَّ إلى المحتوى', 'Aller au contenu')}</a>
       {me && <Live />}
       <nav aria-label={t('التنقل', 'Navigation')} className="sticky top-0 hidden h-dvh shrink-0 flex-col gap-1 overflow-y-auto border-s border-line bg-side px-3 py-3 md:flex md:w-[76px] xl:w-[250px]">
@@ -47,16 +49,16 @@ export function Shell() {
         <span className="flex-1" />
         {me && <Link to={`/u/${me.username}`} className="tap flex items-center gap-3 rounded-lg p-1.5 hover:bg-surface"><Avatar u={me} size={42} /><span className="hidden min-w-0 xl:block"><span className="block truncate font-semibold leading-5">{me.name}</span><bdi className="block truncate text-[13px] text-muted">@{me.username}</bdi></span></Link>}
       </nav>
-      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0' : tentRoom ? 'pb-safe' : ''}`}>
+      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'app-main-tabs'  : tentRoom ? 'pb-safe' : ''}`}>
         {!online && <p role="status" className="border-b border-line bg-card px-4 py-1.5 text-center text-[13px] text-ink">{t('لا يوجد اتصال. ترى آخر ما تم تحميله.', 'Hors connexion. Contenu déjà chargé.')}</p>}
         <Outlet />
       </main>
       {!wide && <Aside />}
       {bottom && (
-        <nav aria-label={t('التنقل الرئيسي', 'Navigation principale')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-side pb-safe md:hidden">
-          <div className="mx-auto grid h-[64px] max-w-lg grid-cols-5">
+        <nav aria-label={t('التنقل الرئيسي', 'Navigation principale')} className="app-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-side pb-safe md:hidden">
+          <div className="app-tabbar-inner mx-auto grid h-[64px] max-w-lg grid-cols-5">
             {main.slice(0, 2).map((x) => <TabLink key={x[0]} x={x} />)}
-            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="btn btn-solid h-11 w-13"><Plus size={23} strokeWidth={2.3} /></span></button>
+            <button type="button" onClick={compose} aria-label={t('إنشاء منشور', 'Publier')} className="tap flex items-center justify-center"><span className="app-compose-icon btn btn-solid h-11 w-13"><Plus size={23} strokeWidth={2.3} /></span></button>
             {main.slice(2).map((x) => <TabLink key={x[0]} x={x} />)}
           </div>
         </nav>)}
@@ -64,7 +66,7 @@ export function Shell() {
   );
 }
 function TabLink({ x: [to, l, I, n] }: { x: readonly [string, string, typeof House, number] }) {
-  return <NavLink to={to} end={to === '/'} onClick={() => { if (location.pathname === to) scrollTo({ top: 0, behavior: 'smooth' }); }} className={({ isActive }) => `tap flex flex-col items-center justify-center gap-0.5 text-xs leading-4 ${isActive ? 'font-semibold text-ink' : 'text-muted'}`}>{({ isActive }) => <><span className={`relative flex h-7 w-12 items-center justify-center rounded-lg ${isActive ? 'bg-brand text-on-brand' : ''}`}><I size={22} strokeWidth={isActive ? 2.4 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute end-0 -top-1.5 outline-2 outline-side" /></span>{l}</>}</NavLink>;
+  return <NavLink to={to} end={to === '/'} onClick={() => { if (location.pathname === to) scrollTo({ top: 0, behavior: 'smooth' }); }} className={({ isActive }) => `tap flex flex-col items-center justify-center gap-0.5 text-xs leading-4 ${isActive ? 'font-semibold text-ink' : 'text-muted'}`}>{({ isActive }) => <><span className={`app-tab-icon relative flex h-8 w-12 items-center justify-center rounded-xl ${isActive ? 'bg-soft text-brand-ink' : ''}`}><I size={22} strokeWidth={isActive ? 2.4 : 1.8} className={to === '/messages' ? 'flip' : ''} /><Dot n={n} className="absolute end-0 -top-1.5 outline-2 outline-side" /></span>{l}</>}</NavLink>;
 }
 function Aside() {
   const { t } = useT(); const tags = useTags().data; const people = usePeople().data;
