@@ -34,7 +34,7 @@ const useNavItems = () => {
 };
 export function Shell() {
   const { t } = useT(); const { main, more, me } = useNavItems(); const loc = useLocation(); const online = useStore((s) => s.online);
-  const chat = /^\/messages\/.+/.test(loc.pathname); const wide = loc.pathname.startsWith('/messages') || loc.pathname.startsWith('/admin'); const bottom = !chat && !/^\/(post|settings|admin)\b/.test(loc.pathname);
+  const chat = /^\/messages\/.+/.test(loc.pathname); const wide = loc.pathname.startsWith('/messages') || loc.pathname.startsWith('/admin'); const tentRoom = /^\/tents\/.+/.test(loc.pathname); const bottom = !chat && !tentRoom && !/^\/(post|settings|admin)\b/.test(loc.pathname);
   const row = ({ isActive }: { isActive: boolean }) => `tap relative flex h-12 items-center gap-4 rounded-lg px-3 text-base xl:pe-6 ${isActive ? 'bg-brand font-semibold text-on-brand' : 'text-muted hover:bg-surface hover:text-ink'}`;
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1240px] justify-center">
@@ -47,7 +47,7 @@ export function Shell() {
         <span className="flex-1" />
         {me && <Link to={`/u/${me.username}`} className="tap flex items-center gap-3 rounded-lg p-1.5 hover:bg-surface"><Avatar u={me} size={42} /><span className="hidden min-w-0 xl:block"><span className="block truncate font-semibold leading-5">{me.name}</span><bdi className="block truncate text-[13px] text-muted">@{me.username}</bdi></span></Link>}
       </nav>
-      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
+      <main id="main" className={`min-w-0 flex-1 border-line md:border-x ${wide ? 'max-w-[990px]' : 'max-w-[620px]'} ${bottom ? 'pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0' : tentRoom ? 'pb-safe' : ''}`}>
         {!online && <p role="status" className="border-b border-line bg-card px-4 py-1.5 text-center text-[13px] text-ink">{t('لا يوجد اتصال. ترى آخر ما تم تحميله.', 'Hors connexion. Contenu déjà chargé.')}</p>}
         <Outlet />
       </main>

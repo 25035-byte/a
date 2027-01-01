@@ -4,7 +4,7 @@ const ORIGINAL_PUBLIC = "sb_publishable_B77lA3mB5RZmtIm_77fnuw_qjjkjHmq";
 const ORIGIN = "https://a-phi-cyan.vercel.app";
 const endpoint = Deno.env.get("SUPABASE_URL") ?? "";
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const actions = new Set(["tents_list","tent_create","tent_join","tent_snapshot","tent_leave","tent_kick","tent_mute","tent_message","tent_voice_connect","tent_voice_disconnect","tent_voice_mute","tent_signal","tent_start","tent_play"]);
+const actions = new Set(["tents_list","tent_create","tent_join","tent_raise","tent_seat","tent_snapshot","tent_leave","tent_kick","tent_mute","tent_message","tent_voice_connect","tent_voice_disconnect","tent_voice_mute","tent_signal","tent_start","tent_play"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cors = {"access-control-allow-origin":ORIGIN,"access-control-allow-headers":"authorization,apikey,content-type","access-control-allow-methods":"POST,OPTIONS","vary":"Origin","cache-control":"no-store"};
 const output = (data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"content-type":"application/json"}});
@@ -13,7 +13,7 @@ const reqJson = async (url:string,auth:string,key:string,body:unknown)=> {
   const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json",apikey:key,authorization:auth},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
   return {ok:r.ok,status:r.status,body:await r.json().catch(()=>null)};
 };
-const known=new Set(["auth_required","banned","deactivated","minor_restricted","rate_limited","not_allowed","forbidden","room_full","game_started","need_players","not_your_turn","bad_move","bad_input","phone_number","too_many_links","stale_voice"]);
+const known=new Set(["auth_required","banned","deactivated","minor_restricted","rate_limited","not_allowed","forbidden","room_full","stage_full","game_started","need_players","not_your_turn","bad_move","bad_input","phone_number","too_many_links","stale_voice"]);
 Deno.serve(async req=>{
   const origin=req.headers.get("origin");
   if(origin&&origin!==ORIGIN)return fail("forbidden",403);
