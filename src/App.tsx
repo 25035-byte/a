@@ -17,8 +17,10 @@ const Shell = lazy(() => import('@/features/Shell').then((m) => ({ default: m.Sh
 const Explore = lazy(explore), TagPage = L(explore, 'TagPage'), Confessions = L(explore, 'Confessions'), Today = L(explore, 'Today');
 const PostPage = lazy(() => import('@/pages/PostPage')), Groups = lazy(() => import('@/pages/Groups')), GroupPage = lazy(() => import('@/pages/GroupPage')), JoinPage = L(() => import('@/pages/GroupPage'), 'JoinPage');
 const Messages = lazy(() => import('@/pages/Messages')), Profile = lazy(() => import('@/pages/Profile')), Notifications = lazy(() => import('@/pages/Notifications')), Inbox = lazy(() => import('@/pages/InboxPage')), Ask = lazy(() => import('@/pages/AskPage'));
+const Games = lazy(() => import('@/pages/Games'));
 const Settings = lazy(() => import('@/pages/Settings')), Admin = lazy(() => import('@/pages/Admin')), Legal = lazy(() => import('@/pages/Legal'));
-const Composer = lazy(() => import('@/features/Composer').then((m) => ({ default: m.Composer })));
+// Composer is preloaded as part of the app so the first tap does not wait for a chunk.
+import { Composer } from '@/features/Composer';
 
 // A page keeps its scroll position when you come back to it
 const pos = new Map<string, number>();
@@ -53,7 +55,7 @@ function Pages() {
           <Route path="/" element={<Home />} /><Route path="/explore" element={<Explore />} /><Route path="/tag/:tag" element={<TagPage />} /><Route path="/confessions" element={<Confessions />} /><Route path="/today" element={<Today />} /><Route path="/question" element={<Navigate to="/" replace />} />
           <Route path="/post/:id" element={<PostPage />} /><Route path="/groups" element={<Groups />} /><Route path="/g/:slug" element={<GroupPage />} /><Route path="/join/:code" element={<JoinPage />} />
           <Route path="/messages" element={<Messages />} /><Route path="/messages/:id" element={<Messages />} /><Route path="/u/:username" element={<Profile />} /><Route path="/notifications" element={<Notifications />} /><Route path="/inbox" element={<Inbox />} />
-          <Route path="/settings" element={<Settings />} /><Route path="/settings/:page" element={<Settings />} /><Route path="/admin" element={<Admin />} />
+          <Route path="/games" element={<Games />} /><Route path="/settings" element={<Settings />} /><Route path="/settings/:page" element={<Settings />} /><Route path="/admin" element={<Admin />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></Suspense>

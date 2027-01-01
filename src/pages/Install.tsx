@@ -12,7 +12,7 @@ declare global { interface Window { mjInstallPrompt?: InstallPrompt | null } }
 const cast = ['v1-1-6-1-3-0','v1-0-0-0-1-4','v1-3-4-2-0-1','v1-11-4-1-1-0','v1-2-3-4-2-5'];
 type Platform = 'android' | 'ios';
 export function standalone() {
-  return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 // Only public, shareable routes may be carried across installation; never store credentials or arbitrary queries.
 export function rememberSharedRoute() {

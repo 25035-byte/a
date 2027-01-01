@@ -11,25 +11,21 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Dark is the default. Green #256A2E fills buttons and active items under white text (6.6:1). As small
-   text on dark it would reach only 2.6:1, so links use --brand-ink, a lighter step of the same green. */
-:root, .dark {
-  --bg: #101014; --side: #15151b; --card: #1c1c24; --raised: #1c1c24; --surface: #1c1c24; --line: #292933;
-  --ink: #ffffff; --muted: #a5a5b5;
-  --brand: #256a2e; --brand-hover: #307d3a; --on-brand: #ffffff; --soft: #1b2e20; --brand-ink: #6fcb7e; --veil: #1d3523;
-  --henna: #ff7d6b; --acacia: #5cc4b0; --saffron: #e5b454; --saffron-soft: #2a2519; --danger: #ff8a80;
-  color-scheme: dark;
+/* Semantic colors preserve the green identity; both schemes use high-contrast text. */
+:root, .light {
+  --bg:#F7F9FA; --side:#FFFFFF; --card:#FFFFFF; --raised:#FFFFFF; --surface:#EDF2F2; --line:#DDE5E5;
+  --ink:#111827; --muted:#536171; --brand:#007A55; --brand-hover:#006849; --on-brand:#FFFFFF; --soft:#DCF7EA; --brand-ink:#006B4A; --veil:#D6F1E6;
+  --henna:#B34439; --acacia:#11746A; --saffron:#845600; --saffron-soft:#FFF4D9; --danger:#B3261E; --leisure:#6944AE;
+  color-scheme:light;
 }
-.light {
-  --bg: #ffffff; --side: #ffffff; --card: #ffffff; --raised: #ffffff; --surface: #f3f4f3; --line: #e2e5e2;
-  --ink: #15171a; --muted: #5d6266;
-  --brand: #256a2e; --brand-hover: #307d3a; --on-brand: #ffffff; --soft: #e6f1e8; --brand-ink: #256a2e; --veil: #cfe3d2;
-  --henna: #c03a2b; --acacia: #12766a; --saffron: #8a5f00; --saffron-soft: #fbf3e0; --danger: #b3261e;
-  color-scheme: light;
+.dark {
+  --bg:#0D1117; --side:#151B23; --card:#151B23; --raised:#202833; --surface:#202833; --line:#2C3542;
+  --ink:#F8FAFC; --muted:#A8B3C2; --brand:#34D399; --brand-hover:#6EE7B7; --on-brand:#082C20; --soft:#12372D; --brand-ink:#65E6B4; --veil:#193E34;
+  --henna:#FF9285; --acacia:#70D5C5; --saffron:#F3C76E; --saffron-soft:#352B1D; --danger:#FF9285; --leisure:#C4A7FF;
+  color-scheme:dark;
 }
-/* On a card or a sheet, fills step up one level so they stay visible */
-.card { background: var(--card); }
-:root:not(.light) .card { --surface: #292933; }
+.card { background:var(--card); }
+.dark .card { --surface:#202833; }
 @theme inline {
   --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-side: var(--side); --color-card: var(--card); --color-brand-hover: var(--brand-hover); --color-line: var(--line);

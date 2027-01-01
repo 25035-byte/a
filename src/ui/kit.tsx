@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
@@ -56,18 +56,19 @@ export function Tabs<K extends string>({ tabs, value, onChange, fill }: { tabs: 
   );
 }
 
+let sheetCount=0;
 /** Bottom sheet on phones, dialog on larger screens. */
-export function Sheet({ open, onClose, title, children, wide, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; footer?: ReactNode }) {
-  const { t } = useT(); const ref = useRef<HTMLDivElement>(null); const close = useRef(onClose); close.current = onClose;
+export function Sheet({ open, onClose, title, children, wide, footer, full = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; footer?: ReactNode; full?: boolean }) {
+  const { t } = useT(); const controls=useDragControls(); const ref = useRef<HTMLDivElement>(null); const close = useRef(onClose); close.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const prev = document.activeElement as HTMLElement | null; document.body.style.overflow = 'hidden';
+    const prev = document.activeElement as HTMLElement | null; sheetCount++; document.body.style.overflow = 'hidden';
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && ref.current === [...document.querySelectorAll('[data-sheet] [role=dialog]')].at(-1)) { e.stopPropagation(); close.current(); }
       if (e.key === 'Tab' && ref.current && ref.current === [...document.querySelectorAll('[data-sheet] [role=dialog]')].at(-1)) { const f = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,textarea,select')]; const a = f[0], z = f.at(-1); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z?.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a?.focus(); } }
     };
-    addEventListener('keydown', k); setTimeout(() => { if (!ref.current?.contains(document.activeElement)) ref.current?.focus(); }, 60);
-    return () => { removeEventListener('keydown', k); if (!document.querySelectorAll('[data-sheet]').length || document.querySelectorAll('[data-sheet]').length === 1) document.body.style.overflow = ''; prev?.focus?.(); };
+    addEventListener('keydown', k); const focusTimer=setTimeout(() => { if (!ref.current?.contains(document.activeElement)) ref.current?.focus(); }, 60);
+    return () => { removeEventListener('keydown', k); clearTimeout(focusTimer); sheetCount=Math.max(0,sheetCount-1); if(sheetCount===0)document.body.style.overflow = ''; prev?.focus?.(); };
   }, [open]);
   const desk = matchMedia('(min-width: 768px)').matches;
   return createPortal(
@@ -75,9 +76,9 @@ export function Sheet({ open, onClose, title, children, wide, footer }: { open: 
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6" data-sheet>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="absolute inset-0 bg-black/65" onClick={onClose} />
-          <motion.div ref={ref} tabIndex={-1} role="dialog" aria-modal aria-label={title} initial={desk ? { opacity: 0, scale: 0.97 } : { y: '100%' }} animate={desk ? { opacity: 1, scale: 1 } : { y: 0 }} exit={desk ? { opacity: 0 } : { y: '100%' }} transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
-            drag={desk ? false : 'y'} dragListener={false} className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl card outline-none md:max-h-[86dvh] md:rounded-xl md:border md:border-line ${wide ? 'md:max-w-xl' : 'md:max-w-md'}`}>
-            <div className="flex h-14 shrink-0 items-center gap-2 ps-5 pe-2"><h2 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h2><IconBtn label={t('إغلاق', 'Fermer')} onClick={onClose}><X size={20} /></IconBtn></div>
+          <motion.div ref={ref} tabIndex={-1} role="dialog" aria-modal aria-label={title} initial={full ? false : desk ? { opacity: 0, scale: 0.97 } : { y: '100%' }} animate={desk ? { opacity: 1, scale: 1 } : { y: 0 }} exit={full ? { opacity: 0 } : desk ? { opacity: 0 } : { y: '100%' }} transition={{ duration: full ? 0 : 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+            drag={desk || full ? false : 'y'} dragControls={controls} dragListener={false} dragConstraints={{top:0,bottom:0}} dragElastic={{top:0,bottom:0.7}} onDragEnd={(_,info)=>{if(info.offset.y>100||info.velocity.y>650)close.current();}} className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl card outline-none md:max-h-[86dvh] md:rounded-xl md:border md:border-line ${wide ? 'md:max-w-xl' : 'md:max-w-md'} ${full ? 'h-dvh max-h-dvh! rounded-none! pt-safe md:h-auto md:max-h-[86dvh]! md:rounded-xl!' : ''}`}>
+            <div className="relative flex h-14 shrink-0 items-center gap-2 ps-5 pe-2"><div onPointerDown={e=>!desk&&!full&&controls.start(e)} className={`absolute inset-x-0 top-0 h-3 touch-none md:hidden ${full ? 'hidden' : ''}`} aria-hidden="true"><span className="mx-auto mt-1 block h-1 w-8 rounded-full bg-muted/40"/></div><h2 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h2><IconBtn label={t('إغلاق', 'Fermer')} onClick={onClose}><X size={20} /></IconBtn></div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
             {footer ? <div className="shrink-0 border-t border-line px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">{footer}</div> : <div className="pb-safe" />}
           </motion.div>

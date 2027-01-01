@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Ban, Bookmark, Clock, Copy, Flag, Heart, ImageDown, Link2, Lock, MessageCircle, MoreHorizontal, Pencil, Pin, Repeat2, Share, Trash2, X } from 'lucide-react';
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { mediaUrl, rpc } from '@/lib/api';
@@ -43,13 +43,13 @@ export function Viewer({ src, at, setAt }: { src: string[]; at: number; setAt: (
 }
 
 export function PollView({ post }: { post: Post }) {
-  const { t } = useT(); const p = post.poll!; const max = Math.max(1, ...(p.counts ?? []));
-  const vote = async (i: number) => { try { const poll = await rpc<Poll>('vote', { p_id: post.id, p_option: i }); patchPost(post.id, (x) => ({ ...x, poll })); } catch (e) { toast(errorText(e), 'error'); } };
+  const { t } = useT(); const [voting,setVoting]=useState(false); const voteLock=useRef(false); const p = post.poll!; const max = Math.max(1, ...(p.counts ?? []));
+  const vote = async (i: number) => { if(voteLock.current) return; voteLock.current=true; setVoting(true); try { await qc.cancelQueries({queryKey:['feed']}); const poll = await rpc<Poll>('vote', { p_id: post.id, p_option: i }); patchPost(post.id, (x) => ({ ...x, poll })); } catch (e) { toast(errorText(e), 'error'); } finally { voteLock.current=false;setVoting(false); } };
   const left = Math.max(0, +new Date(p.ends_at) - Date.now()) / 3.6e6;
   return (
     <div className="mt-2.5 space-y-1.5" onClick={(e) => e.stopPropagation()}>
       {p.options.map((o, i) => {
-        if (!p.counts) return <button key={i} type="button" onClick={() => vote(i)} className="tap flex min-h-10 w-full items-center justify-center rounded-lg border border-line px-4 py-1.5 text-sm font-medium text-ink hover:border-brand hover:bg-soft"><bdi>{o}</bdi></button>;
+        if (!p.counts) return <button key={i} type="button" disabled={voting} aria-busy={voting} onClick={() => vote(i)} className="tap flex min-h-11 w-full items-center justify-center rounded-lg border border-line px-4 py-1.5 text-sm font-medium text-ink hover:border-brand hover:bg-soft"><bdi>{o}</bdi></button>;
         const pc = p.total ? Math.round((p.counts[i] / p.total) * 100) : 0;
         return <div key={i} className="relative flex min-h-10 items-center justify-between gap-3 overflow-hidden rounded-lg bg-bg px-3.5 py-1.5 text-sm"><motion.div initial={{ width: 0 }} animate={{ width: `${pc}%` }} transition={{ duration: 0.45, ease: 'easeOut' }} className={`absolute inset-y-0 start-0 ${p.counts[i] === max && p.total ? 'bg-brand' : 'bg-line'}`} /><span className={`relative ${p.voted === i ? 'font-semibold' : ''}`}><bdi>{o}</bdi>{p.voted === i && <span className="ms-2 text-xs opacity-80">{t('صوتك', 'Votre vote')}</span>}</span><span className="relative font-medium tabular-nums">{pc}%</span></div>;
       })}

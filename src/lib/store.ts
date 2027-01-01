@@ -17,7 +17,7 @@ interface State {
 const saved = (() => { try { return JSON.parse(localStorage.getItem('mj_prefs') ?? '{}') as { lang?: Lang; theme?: Theme; v?: number }; } catch { return {}; } })();
 export const useStore = create<State>((set) => ({
   status: 'boot', me: null,
-  lang: saved.lang ?? (/^fr/i.test(navigator.language) ? 'fr' : 'ar'), theme: saved.v === 2 ? (saved.theme ?? 'dark') : 'dark', online: navigator.onLine,
+  lang: saved.lang ?? (/^fr/i.test(navigator.language) ? 'fr' : 'ar'), theme: saved.v === 2 && ['light','dark','system'].includes(saved.theme ?? '') ? saved.theme! : 'system', online: navigator.onLine,
   toasts: [], composer: null, report: null,
   set,
 }));
@@ -29,7 +29,7 @@ export function applyPrefs(p: { lang?: Lang; theme?: Theme }) {
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   const h = document.documentElement;
   h.classList.toggle('dark', dark); h.classList.toggle('light', !dark); h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = dark ? '#101014' : '#ffffff';
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = dark ? '#0D1117' : '#F7F9FA';
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyPrefs({}));
 addEventListener('online', () => useStore.setState({ online: true }));

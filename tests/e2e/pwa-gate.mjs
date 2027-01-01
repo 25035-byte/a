@@ -54,4 +54,15 @@ try{
   assert.equal(await page.getByRole('button',{name:'تثبيت على Android'}).count(),0);
   console.log('PASS emulated standalone login');
   await context.close();
+  const full=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  await full.addInitScript(()=>{const match=window.matchMedia.bind(window);window.matchMedia=q=>q==='(display-mode: fullscreen)'?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:match(q);});
+  const fullscreen=await full.newPage(); await fullscreen.goto(base+'/messages'); await fullscreen.getByRole('button',{name:'تثبيت على Android'}).waitFor();
+  console.log('PASS fullscreen browser remains gated'); await full.close();
+  const offline=await browser.newContext({viewport:{width:390,height:844},locale:'ar',serviceWorkers:'allow'});
+  const offpage=await offline.newPage(); await offpage.goto(base); await offpage.getByRole('button',{name:'تثبيت على Android'}).waitFor();
+  await offpage.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:20000});
+  const cached=await offpage.evaluate(async()=>{const keys=await caches.keys();const urls=(await Promise.all(keys.map(async k=>(await(await caches.open(k)).keys()).map(x=>x.url)))).flat();return urls;});
+  assert.ok(cached.some(u=>u.endsWith('/offline.html')));assert.ok(!cached.some(u=>/\/api\/|\/rest\/|\/functions\/|\/storage\//.test(u)));
+  await offline.setOffline(true);await offpage.goto(base+'/u/example');await offpage.getByRole('button',{name:'تثبيت على Android'}).waitFor();
+  console.log('PASS actual service worker offline shell and cache boundaries'); await offline.close();
 }finally{await browser.close();server.close();}
