@@ -21,6 +21,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: android-actions/setup-android@v3
       - name: Verify and unpack public build inputs
         run: |
           echo '1ceb3b331ab0ce18026abde3c4bfd49e3ba921bfb55bbeddb2b43efadb0a996e  majhoul-v9-native-build.zip' | sha256sum -c -
@@ -30,6 +31,8 @@ jobs:
         working-directory: native-build
         run: |
           npm ci
+          npm audit --omit=dev --json > audit-production.json || true
+          npm audit --json > audit-all.json || true
           npx cap sync android
           chmod +x android/gradlew
       - name: Build release APK
@@ -55,5 +58,7 @@ jobs:
             native-build/android/app/build/outputs/apk/release/app-release-unsigned.apk
             native-build/apk-info.txt
             native-build/apk-sha256.txt
+            native-build/audit-production.json
+            native-build/audit-all.json
           retention-days: 2
           if-no-files-found: error
