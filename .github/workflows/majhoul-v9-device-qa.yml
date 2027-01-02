@@ -1,0 +1,92 @@
+name: Majhoul V9 device and download QA
+on:
+  push:
+    branches: [majhoul-download-v9]
+    paths: ['.github/workflows/majhoul-v9-device-qa.yml', 'public/majhoul.apk', 'public/download-preview.html']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release bytes
+        run: echo 'e7a43b0347470fdb130fb99de6f4edf311588875f6fc3589b0f807172aea5347  public/majhoul.apk' | sha256sum -c -
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p qa
+            adb install public/majhoul.apk
+            adb shell pm path mr.majhoul.app
+            adb logcat -c
+            adb shell am start -W -n mr.majhoul.app/.MainActivity
+            sleep 12
+            adb shell pidof mr.majhoul.app
+            adb shell dumpsys activity activities > qa/activity.txt
+            grep -F 'mr.majhoul.app' qa/activity.txt
+            adb exec-out screencap -p > qa/android-launch.png
+            adb shell uiautomator dump /sdcard/majhoul-qa.xml
+            adb pull /sdcard/majhoul-qa.xml qa/android-launch.xml
+            adb logcat -d -s AndroidRuntime:E > qa/android-runtime.txt
+            ! grep -F 'Process: mr.majhoul.app' qa/android-runtime.txt
+            adb shell am force-stop mr.majhoul.app
+            adb shell am start -W -n mr.majhoul.app/.MainActivity
+            sleep 5
+            adb shell pidof mr.majhoul.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: majhoul-android-qa
+          path: qa/
+          retention-days: 2
+          if-no-files-found: warn
+  download-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install test browser
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium
+      - name: Test responsive page and exact APK download
+        run: |
+          python3 -m http.server 8791 --directory public > /tmp/majhoul-page.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import { createHash } from 'node:crypto';
+          import { readFile } from 'node:fs/promises';
+          const browser = await chromium.launch();
+          for (const scheme of ['light','dark']) {
+            for (const width of [320,360,375,390,393,412,430,768,1024,1440]) {
+              const page = await browser.newPage({viewport:{width,height:width<500?640:900},colorScheme:scheme});
+              await page.goto('http://127.0.0.1:8791/download-preview.html');
+              const state = await page.evaluate(()=>({w:document.documentElement.scrollWidth, links:[...document.querySelectorAll('a')].map(a=>({href:a.href,h:a.getBoundingClientRect().height})), img:document.querySelector('img').naturalWidth}));
+              if (state.w>width || state.links.some(a=>a.h<44) || !state.img || !state.links.some(a=>a.href==='https://majhoul-v2.mauritanibuilder.workers.dev/')) throw Error(JSON.stringify(state));
+              if(width===390 && scheme==='light') {
+                const pending=page.waitForEvent('download');
+                await page.getByRole('link',{name:'تحميل التطبيق للأندرويد'}).click();
+                const file=await (await pending).path();
+                const hash=createHash('sha256').update(await readFile(file)).digest('hex');
+                if(hash!=='e7a43b0347470fdb130fb99de6f4edf311588875f6fc3589b0f807172aea5347') throw Error('wrong downloaded APK');
+              }
+              await page.close();
+            }
+            console.log('PASS 10 widths '+scheme);
+          }
+          await browser.close();
+          JS
