@@ -34,9 +34,7 @@ export default function Install() {
   const { t, lang } = useT();
   const [platform, setPlatform] = useState<Platform | null>(null);
   const [showVideo, setShowVideo] = useState(false);
-  const [pending, setPending] = useState(false);
   const [installed, setInstalled] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const ua = navigator.userAgent;
   const inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|Line\//i.test(ua);
@@ -53,21 +51,6 @@ export default function Install() {
     if (platform && el && !el.open) el.showModal();
     if (!platform && el?.open) el.close();
   }, [platform]);
-  async function installAndroid() {
-    setDismissed(false);
-    const prompt = window.mjInstallPrompt;
-    if (!prompt) { setPlatform('android'); return; }
-    setPending(true);
-    window.mjInstallPrompt = null;
-    try {
-      await prompt.prompt();
-      const result = await prompt.userChoice;
-      if (result.outcome === 'dismissed') { setDismissed(true); setPlatform('android'); }
-      // Acceptance does not prove the installation completed. Wait for appinstalled.
-      else setPlatform('android');
-    } catch { setPlatform('android'); }
-    finally { setPending(false); }
-  }
   const close = () => { setShowVideo(false); setPlatform(null); };
   return <main className="install-page">
     <header className="install-header"><span className="flex items-center gap-2"><Mark size={34}/><span className="font-bold text-xl">{t('مجهول','Majhoul')}</span></span><button className="install-language" onClick={() => applyPrefs({lang:lang==='ar'?'fr':'ar'})}><Globe size={18}/>{t('Français','العربية')}</button></header>
@@ -87,7 +70,6 @@ export default function Install() {
       <div className="install-sheet">
         <div className="install-handle" aria-hidden="true"/>
         <div className="flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{platform==='ios'?t('التثبيت على iPhone','Installer sur iPhone'):t('التثبيت على Android','Installer sur Android')}</h2><button type="button" aria-label={t('إغلاق','Fermer')} className="install-close" onClick={close}><X size={21}/></button></div>
-        {dismissed && <p className="text-muted text-sm">{t('ألغيت طلب التثبيت. يمكنك المحاولة من قائمة المتصفح.','Installation annulée. Réessayez depuis le menu du navigateur.')}</p>}
         {platform === 'ios' && <section className="install-tutorial">
           <button type="button" className="install-tutorial-toggle" aria-expanded={showVideo} aria-controls="ios-install-video" onClick={() => setShowVideo(v => !v)}>
             <PlayCircle size={24}/><span>{showVideo ? t('إخفاء الفيديو','Masquer la vidéo') : t('شاهد طريقة التثبيت • 15 ثانية','Voir le tutoriel en arabe • 15 s')}</span><ChevronDown size={18} className={showVideo ? 'rotate-180' : ''}/>
