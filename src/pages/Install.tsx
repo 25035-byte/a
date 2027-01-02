@@ -60,7 +60,7 @@ export default function Install() {
       <p className="install-copy">{t('ثبّت مجهول وابدأ التواصل مع مجتمعك الموريتاني.','Installez Majhoul et retrouvez votre communauté mauritanienne.')}</p>
       <div className="install-actions">
         <a className="install-primary" href="/majhoul.apk" download="Majhoul.apk"><Download size={21}/>{t('تحميل على Android','Télécharger sur Android')}</a>
-        <a className="install-secondary" href="https://majhoul-v2.mauritanibuilder.workers.dev/?install=ios"><Smartphone size={21}/>{t('تثبيت على iOS','Installer sur iOS')}</a>
+        <button type="button" className="install-secondary" onClick={() => { setShowVideo(false); setPlatform('ios'); }}><Smartphone size={21}/>{t('تثبيت على iOS','Installer sur iOS')}</button>
       </div>
       {installed && <p role="status" className="install-notice"><Check size={18}/>{t('تم التثبيت. افتح مجهول من أيقونته على الشاشة الرئيسية.','Installation terminée. Ouvrez Majhoul depuis son icône.')}</p>}
       {!navigator.onLine && <p role="status" className="install-notice">{t('الاتصال غير متاح حاليًا.','Vous êtes hors connexion.')}</p>}
@@ -81,6 +81,7 @@ export default function Install() {
             </video>
           </div>}</div>
         </section>}
+        {platform === 'ios' && <div className="mt-4"><p className="text-sm text-muted mb-3">{t('لتثبيت النسخة الجديدة، افتح رابط التطبيق في Safari على الآيفون أولاً، ثم اتبع الخطوات التالية.','Pour installer la nouvelle version, ouvrez d’abord le lien de l’application dans Safari sur votre iPhone, puis suivez ces étapes.')}</p><a className="install-primary" href="https://majhoul-v2.mauritanibuilder.workers.dev/?install=ios"><ExternalLink size={19}/>{t('فتح رابط التثبيت على iPhone','Ouvrir le lien sur iPhone')}</a></div>}
         <ol className="install-steps">
           {(inApp || (platform==='ios' && ios && !safari)) && <li><ExternalLink/><span>{platform==='ios'?t('افتح الرابط في Safari.','Ouvrez le lien dans Safari.'):t('افتح الرابط في Chrome أو Samsung Internet.','Ouvrez le lien dans Chrome ou Samsung Internet.')}</span></li>}
           {platform==='ios' ? <><li><ArrowUpFromLine/><span>{t('اضغط على زر المشاركة في Safari.','Touchez le bouton Partager dans Safari.')}</span></li><li><Plus/><span>{t('اختر إضافة إلى الشاشة الرئيسية.','Choisissez Sur l’écran d’accueil.')}</span></li><li><Check/><span>{t('فعّل «فتح كتطبيق ويب» إن ظهر، ثم اضغط إضافة.','Activez « Ouvrir comme app web » si proposé, puis ajoutez.')}</span></li></> : <><li><MoreVertical/><span>{t('افتح قائمة المتصفح (النقاط الثلاث).','Ouvrez le menu du navigateur (trois points).')}</span></li><li><Download/><span>{t('اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.','Choisissez Installer ou Ajouter à l’écran d’accueil.')}</span></li></>}
