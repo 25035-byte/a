@@ -1,0 +1,59 @@
+name: Majhoul V9 Android release build
+on:
+  push:
+    branches: [majhoul-download-v9]
+    paths:
+      - '.github/workflows/majhoul-v9-android.yml'
+      - 'majhoul-v9-native-build.zip'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify and unpack public build inputs
+        run: |
+          echo '1ceb3b331ab0ce18026abde3c4bfd49e3ba921bfb55bbeddb2b43efadb0a996e  majhoul-v9-native-build.zip' | sha256sum -c -
+          mkdir native-build
+          unzip -q majhoul-v9-native-build.zip -d native-build
+      - name: Install dependencies and sync Android
+        working-directory: native-build
+        run: |
+          npm ci
+          npx cap sync android
+          chmod +x android/gradlew
+      - name: Build release APK
+        working-directory: native-build
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          cd android
+          ./gradlew assembleRelease --no-daemon
+      - name: Verify release package
+        working-directory: native-build
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s "$APK"
+          unzip -tq "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" > apk-info.txt
+          grep -F "package: name='mr.majhoul.app'" apk-info.txt
+          ! grep -q 'application-debuggable' apk-info.txt
+          sha256sum "$APK" > apk-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: majhoul-v9-unsigned-release
+          path: |
+            native-build/android/app/build/outputs/apk/release/app-release-unsigned.apk
+            native-build/apk-info.txt
+            native-build/apk-sha256.txt
+          retention-days: 2
+          if-no-files-found: error
