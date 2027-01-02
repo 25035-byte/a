@@ -1,0 +1,31 @@
+name: Majhoul V9 signing tools
+on:
+  push:
+    branches: [majhoul-download-v9]
+    paths: ['.github/workflows/majhoul-v9-signing-tools.yml']
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - name: Collect preinstalled Android signing utilities
+        run: |
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          test -f "$BT/lib/apksigner.jar"
+          mkdir -p sign-tools/lib64
+          cp "$BT/lib/apksigner.jar" sign-tools/
+          cp "$BT/zipalign" sign-tools/
+          if [ -d "$BT/lib64" ]; then cp -a "$BT/lib64/." sign-tools/lib64/; fi
+          if [ -f "$BT/NOTICE.txt" ]; then cp "$BT/NOTICE.txt" sign-tools/; fi
+          java -jar sign-tools/apksigner.jar version
+          sha256sum sign-tools/apksigner.jar sign-tools/zipalign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: majhoul-android-signing-tools
+          path: sign-tools/
+          retention-days: 1
+          if-no-files-found: error
