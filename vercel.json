@@ -2,8 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "regions": ["cdg1"],
+  "redirects": [
+    { "source": "/", "destination": "/download-preview.html", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/download-preview.html" },
     { "source": "/((?!api/|assets/|.*\\..*).*)", "destination": "/index.html" }
   ],
   "headers": [
