@@ -76,8 +76,8 @@ export default function Install() {
       <h1>{t('مساحة لك، باسم تختاره أنت.','Un espace à vous, sous le nom de votre choix.')}</h1>
       <p className="install-copy">{t('ثبّت مجهول وابدأ التواصل مع مجتمعك الموريتاني.','Installez Majhoul et retrouvez votre communauté mauritanienne.')}</p>
       <div className="install-actions">
-        <button type="button" disabled={pending} className="install-primary" onClick={() => void installAndroid()}><Download size={21}/>{t('تثبيت على Android','Installer sur Android')}</button>
-        <button type="button" className="install-secondary" onClick={() => { setShowVideo(false); setPlatform('ios'); }}><Smartphone size={21}/>{t('تثبيت على iOS','Installer sur iOS')}</button>
+        <a className="install-primary" href="/majhoul.apk" download="Majhoul.apk"><Download size={21}/>{t('تحميل على Android','Télécharger sur Android')}</a>
+        <a className="install-secondary" href="https://majhoul-v2.mauritanibuilder.workers.dev/?install=ios"><Smartphone size={21}/>{t('تثبيت على iOS','Installer sur iOS')}</a>
       </div>
       {installed && <p role="status" className="install-notice"><Check size={18}/>{t('تم التثبيت. افتح مجهول من أيقونته على الشاشة الرئيسية.','Installation terminée. Ouvrez Majhoul depuis son icône.')}</p>}
       {!navigator.onLine && <p role="status" className="install-notice">{t('الاتصال غير متاح حاليًا.','Vous êtes hors connexion.')}</p>}
