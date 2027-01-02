@@ -12,6 +12,9 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +24,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       - name: Verify and unpack public build inputs
         run: |
           echo '1ceb3b331ab0ce18026abde3c4bfd49e3ba921bfb55bbeddb2b43efadb0a996e  majhoul-v9-native-build.zip' | sha256sum -c -
@@ -38,7 +40,9 @@ jobs:
       - name: Build release APK
         working-directory: native-build
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          if [ ! -d "$ANDROID_HOME/platforms/android-35" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
           cd android
           ./gradlew assembleRelease --no-daemon
       - name: Verify release package
